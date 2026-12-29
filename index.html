@@ -1,488 +1,1484 @@
-<!doctype html>
-<html lang="ur">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Khadda Map</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;font-family:system-ui,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden}
-  #map{position:fixed;inset:0;z-index:1;background:#e8f0e9}
-  .leaflet-control-attribution{font-size:9px}
-  /* top search bar, Google Maps style */
-  #topbar{position:fixed;top:12px;left:12px;right:12px;z-index:1000;display:flex;gap:8px;align-items:center}
-  #searchbox{flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;box-shadow:0 2px 10px rgba(0,0,0,.28);padding:6px 6px 6px 16px}
-  #searchbox .pin{font-size:18px;margin-right:8px}
-  #dest{flex:1;border:0;outline:0;font-size:15px;min-width:0;background:transparent}
-  #goBtn{border:0;background:#046a38;color:#fff;font-weight:800;border-radius:22px;padding:10px 16px;font-size:14px;cursor:pointer}
-  #titleChip{position:fixed;top:72px;left:12px;z-index:1000;background:#046a38;color:#fff;font-weight:800;font-size:14px;padding:7px 14px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-  #titleChip span{color:#f5c518}
-  /* warning banner */
-  #memeLine{position:fixed;top:112px;left:12px;right:12px;z-index:1000;background:rgba(217,45,32,.95);color:#fff;font-weight:800;font-size:16px;text-align:center;padding:10px 14px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.3);display:none}
-  /* floating buttons */
-  .fab{position:fixed;right:14px;z-index:1000;width:54px;height:54px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.32);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  #markFab{bottom:238px;background:#d92d20;color:#fff;font-size:30px;font-weight:800}
-  #locFab{bottom:172px}
-  /* bottom sheet */
-  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -3px 18px rgba(0,0,0,.3);max-height:46vh;display:flex;flex-direction:column;transition:max-height .3s}
-  #sheet.open{max-height:86vh}
-  #handle{padding:10px 0 4px;text-align:center;cursor:pointer;flex:none}
-  #handle i{display:inline-block;width:44px;height:5px;border-radius:99px;background:#cbd5d1}
-  #sheetBody{overflow-y:auto;padding:2px 16px 20px}
-  #startBtn{width:100%;padding:16px;font-size:18px;font-weight:800;border:0;border-radius:14px;cursor:pointer;background:#f5c518;color:#123}
-  #startBtn.on{background:#d92d20;color:#fff}
-  #status{text-align:center;font-size:13px;color:#567;margin:8px 0 0}
-  .row{display:flex;gap:10px;margin-top:12px}
-  .stat{flex:1;text-align:center;background:#eef7f1;border-radius:12px;padding:10px 4px}
-  .stat b{display:block;font-size:24px;color:#046a38}
-  .stat span{font-size:11px;color:#456;text-transform:uppercase;letter-spacing:.5px}
-  label{font-size:13px;font-weight:700;color:#234;display:block;margin:14px 0 4px}
-  input[type=text],select{width:100%;padding:12px;border:1px solid #cbd5d1;border-radius:10px;font-size:15px}
-  input[type=range]{width:100%}
-  .switch{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e5eee9;font-size:14px;font-weight:600;color:#234}
-  .switch input{width:22px;height:22px;accent-color:#046a38}
-  .smallbtn{flex:1;padding:12px;font-size:14px;font-weight:700;border:0;border-radius:12px;cursor:pointer;background:#046a38;color:#fff}
-  .smallbtn.grey{background:#e5eee9;color:#234}
-  .smallbtn.red{background:#d92d20}
-  #routeInfo{font-size:13px;color:#234;margin-top:10px}
-  h3{margin:18px 0 6px;color:#046a38}
-  .khadda{border-bottom:1px solid #e5eee9;padding:10px 0;font-size:13px;color:#234}
-  .khadda b{color:#d92d20}
-  .khadda a{color:#046a38;font-weight:700;text-decoration:none}
-  .sev{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;color:#fff}
-  .sev.chota{background:#f59e0b}.sev.bara{background:#d92d20}.sev.baap{background:#7c2d12}
-  .shake{animation:shk .45s}
-  @keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(5px,3px)}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Khadda Map" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+    <title>Khadda Map — Verified Road Hazard Map</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background-color: #f5f6f8;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Original clean warning marker pins with Verified ring */
+    .sg-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      line-height: 1;
+      position: relative;
+    }
+    .sg-pin-minor { background: #f59e0b; }
+    .sg-pin-major { background: #ea580c; }
+    .sg-pin-severe { background: #dc2626; width: 32px; height: 32px; font-size: 15px; }
+    .sg-pin-verified {
+      box-shadow: 0 0 0 3px #10b981, 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .sg-pin-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 1.5px solid #fff;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
+      border: 1px solid #e5e7eb;
+    }
+    .leaflet-container {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #edf1f4;
+    }
+
+    @keyframes toastInOut {
+      0% { transform: translate(-50%, -12px) scale(0.95); opacity: 0; }
+      10% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      88% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -8px) scale(0.97); opacity: 0; }
+    }
+    .toast-anim { animation: toastInOut 3.4s ease forwards; }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake-now { animation: subtleShake 0.34s ease; }
+  </style>
 </head>
-<body>
-<div id="map"></div>
+<body class="overflow-hidden">
 
-<div id="topbar">
-  <div id="searchbox">
-    <span class="pin">🔍</span>
-    <input id="dest" type="text" placeholder="Kahan jana hai? Jagah likho…">
-    <button id="goBtn" onclick="planRoute()">Route</button>
+  <!-- Proximity / Urdu Announcement Banner Toast -->
+  <div id="alertToast" class="hidden fixed top-3 left-1/2 z-[1000] w-[92%] max-w-md pointer-events-none">
+    <div id="alertToastCard" class="rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-2xl border border-slate-700 flex items-center gap-3 toast-anim">
+      <div id="alertToastDot" class="w-9 h-9 rounded-full flex items-center justify-center font-black text-base shrink-0 bg-red-600">!</div>
+      <div class="min-w-0 flex-1">
+        <div id="alertToastTitle" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Route Alert</div>
+        <div id="alertToastMsg" class="text-xs font-bold leading-snug text-white mt-0.5">Aage 100m par bada khadda hai</div>
+      </div>
+    </div>
   </div>
-</div>
-<div id="titleChip">🕳️ Khadda <span>Map</span></div>
-<div id="memeLine"></div>
 
-<button class="fab" id="markFab" title="Khadda mark karo" onclick="document.getElementById('sheet').classList.add('open');document.getElementById('markCard').scrollIntoView({behavior:'smooth'})">+</button>
-<button class="fab" id="locFab" title="Meri location" onclick="goMyLocation()">◎</button>
+  <!-- Main Clean Mobile-First Container -->
+  <div id="appWrap" class="fixed inset-0 z-[500] w-full max-w-lg mx-auto flex flex-col px-3.5 sm:px-4 pt-3 pb-4 gap-2.5 pointer-events-none">
 
-<div id="sheet">
-  <div id="handle" onclick="document.getElementById('sheet').classList.toggle('open')"><i></i></div>
-  <div id="sheetBody">
-    <button id="startBtn" onclick="toggleRide()">▶ RIDE SHURU KARO</button>
-    <p id="status">Ride shuru karo, phone handle par lagao. Khadda aate hi mark ho jayega, aage khadda ho to warning milegi.</p>
-    <div id="routeInfo"></div>
-    <div class="row">
-      <div class="stat"><b id="totalCount">0</b><span>Khadday</span></div>
-      <div class="stat"><b id="todayCount">0</b><span>Aaj ke</span></div>
-      <div class="stat"><b id="worstSev">—</b><span>Sab se bara</span></div>
+    <!-- Minimal Header -->
+    <header class="pointer-events-auto flex items-center justify-between gap-2 bg-white/95 backdrop-blur rounded-2xl border border-slate-200/80 shadow-md px-3 py-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-sm shrink-0">🕳️</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[17px] font-extrabold tracking-tight text-slate-900 truncate">Khadda Map</h1>
+            <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">Verified</span>
+          </div>
+          <p id="statusSubtitle" class="text-[11px] text-slate-500 truncate">OpenStreetMap + OSRM • Community Consensus</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="muteBtn" type="button" title="Toggle Voice Alerts" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm transition">
+          <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="openVoiceBtn" type="button" title="Voice & Sensor Settings" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+        <button id="openInstallBtn" type="button" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-800 shadow-sm flex items-center gap-1 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Original Clean 3 KPI Cards -->
+    <div class="pointer-events-auto grid grid-cols-3 gap-2">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
+        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Distance</div>
+        <div class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5"><span id="kpiDistance">0.0</span> <span class="text-[11px] font-bold text-slate-500">km</span></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
+        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Duration</div>
+        <div id="kpiDuration" class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5">00:00</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
+        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">On Route</div>
+        <div class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5"><span id="kpiHazards">0</span> <span class="text-[10px] font-bold text-emerald-700" id="kpiVerifiedSub">(0✓)</span></div>
+      </div>
     </div>
 
-    <div id="markCard">
-      <h3>📍 Khadda Mark Karo</h3>
-      <label>Jagah ka naam (pull, chowk, gali…)</label>
-      <input id="placeName" type="text" placeholder="Masalan: Kala Pull ke neeche">
-      <label>Masla kya hai?</label>
-      <select id="placeType">
-        <option value="khadda" selected>🕳️ Khadda</option>
-        <option value="gutter">⚠️ Khula Gutter</option>
-        <option value="paani">💧 Paani Khara Hai</option>
-        <option value="khudai">🚧 Road Khudai</option>
-      </select>
-      <label>Kitna khatarnak hai?</label>
-      <select id="placeSize">
-        <option value="14">Chota Khadda</option>
-        <option value="20" selected>Bara Khadda</option>
-        <option value="30">Khaddon ka Baap (bohat khatarnak)</option>
-      </select>
-      <button class="smallbtn red" style="width:100%;margin-top:10px" onclick="markHere()">Yahan Khadda Hai — Mark Karo</button>
-      <p style="font-size:12px;color:#678;margin:8px 0 0">Ya map par us jagah tap kar do, khadda wahan mark ho jayega.</p>
+    <!-- Clean Open-Source A → B Route Planner (Nominatim + OSRM) -->
+    <div class="pointer-events-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm p-2.5 flex flex-col gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+        <div class="sm:col-span-5 relative">
+          <input id="fromInput" type="text" value="Nursery Shahrah-e-Faisal" placeholder="From (Start point)" class="w-full h-9 rounded-xl bg-slate-50 border border-slate-200 pl-3 pr-8 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900" />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-900"></span>
+        </div>
+        <div class="sm:col-span-5 relative">
+          <input id="toInput" type="text" value="University Road" placeholder="To (Destination)" class="w-full h-9 rounded-xl bg-slate-50 border border-slate-200 pl-3 pr-8 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900" />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-600"></span>
+        </div>
+        <button id="findRouteBtn" type="button" class="sm:col-span-2 h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+          <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+          <span>Route</span>
+        </button>
+      </div>
+
+      <div id="routeAlertStrip" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+        <span id="routeAlertText" class="font-semibold text-amber-950 truncate">Checking hazards on your route...</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="toggleNotesBtn" type="button" class="font-bold text-amber-900 underline">Notes</button>
+          <button id="speakBriefingBtn" type="button" class="font-bold text-slate-900 underline">Suno</button>
+        </div>
+      </div>
+      <div id="routeNotesPanel" class="hidden max-h-40 overflow-y-auto space-y-1.5 pt-1 border-t border-slate-100"></div>
     </div>
 
-    <h3>⚙️ Setting</h3>
-    <label>Jhatka kitna tez ho to khadda manein? <span id="sensVal">(Normal)</span></label>
-    <input type="range" id="sens" min="6" max="22" value="12" step="1" oninput="sensLabel()">
-    <div class="switch"><span>🎭 Funny mode (meme awazein)</span><input type="checkbox" id="funnyMode"></div>
-    <div class="switch"><span>🔊 Awaz on</span><input type="checkbox" id="voiceOn" checked></div>
-    <div class="switch"><span>📳 Vibration</span><input type="checkbox" id="vibOn" checked></div>
-    <div class="switch"><span>📍 GPS location save</span><input type="checkbox" id="gpsOn" checked></div>
-    <div class="row">
-      <button class="smallbtn grey" onclick="testKhadda()">🧪 Khadda Test</button>
-      <button class="smallbtn" onclick="shareReport()">📤 Report Bhejo</button>
+    <!-- Main Clean Light Street Map -->
+    <div id="mapWrap" class="fixed inset-0 z-[1] overflow-hidden pointer-events-auto">
+      <div id="rideMap" class="w-full h-full z-10"></div>
+
+      <!-- Top-left Compact Bill / Trust Pill -->
+      <div class="absolute bottom-44 left-3 z-[400] bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-md px-3 py-1.5 flex items-center gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Bill</span>
+        <span class="text-xs font-black text-slate-900 tabular">Rs. <span id="liveBillEl">0</span></span>
+      </div>
+
+      <!-- Top-right Legend Pill -->
+      <div class="absolute bottom-[13.5rem] right-4 z-[400] bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-sm px-2.5 py-1 flex items-center gap-2 text-[10px] font-bold text-slate-600">
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> 5+ Votes ✓</span>
+      </div>
+
+      <!-- Bottom-right Map Controls -->
+      <div class="absolute bottom-56 left-3 z-[400] flex flex-col gap-1.5">
+        <button id="centerBtn" type="button" title="Fit Route" class="w-9 h-9 rounded-xl bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:bg-slate-50">
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+        </button>
+        <button id="simAlertBtn" type="button" title="Test 100m Proximity Urdu Alert" class="px-2.5 h-8 rounded-xl bg-slate-900/95 text-white border border-slate-700 shadow-md text-[10px] font-bold hover:bg-slate-800 whitespace-nowrap">
+          Test 100m
+        </button>
+      </div>
     </div>
 
-    <h3>Khaddon ki list</h3>
-    <div id="list"><p style="color:#678;font-size:13px;margin:6px 0">Abhi koi khadda nahi mila. Ride shuru karo, pehla khadda khud mark ho jayega.</p></div>
-    <button class="smallbtn grey" style="width:100%;margin-top:10px" onclick="clearAll()">List saaf karo</button>
-    <p style="text-align:center;font-size:11px;color:#9db8a9;margin:16px 0 0">Khadda Map — awam ka map, awam ke liye. Data sirf aap ke phone me save hota hai.</p>
+    <div class="flex-1"></div>
+    <!-- Quick Mark / Report Hazard Strip (creates new community pin) -->
+    <div class="pointer-events-auto grid grid-cols-3 gap-2">
+      <button data-report="minor" type="button" class="report-btn bg-white rounded-2xl border border-amber-200 hover:border-amber-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
+          <span class="text-xs font-bold text-slate-800 truncate">Minor</span>
+        </span>
+        <span class="text-[10px] font-bold text-amber-700 tabular shrink-0">+Mark</span>
+      </button>
+      <button data-report="major" type="button" class="report-btn bg-white rounded-2xl border border-orange-200 hover:border-orange-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="w-5 h-5 rounded-full bg-orange-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
+          <span class="text-xs font-bold text-slate-800 truncate">Major</span>
+        </span>
+        <span class="text-[10px] font-bold text-orange-700 tabular shrink-0">+Mark</span>
+      </button>
+      <button data-report="severe" type="button" class="report-btn bg-white rounded-2xl border border-red-200 hover:border-red-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
+          <span class="text-xs font-bold text-slate-800 truncate">Severe</span>
+        </span>
+        <span class="text-[10px] font-bold text-red-700 tabular shrink-0">+Mark</span>
+      </button>
+    </div>
+
+    <!-- Bottom Primary Action Dock -->
+    <div class="pointer-events-auto grid grid-cols-12 gap-2">
+      <button id="startRideBtn" type="button" class="col-span-8 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+        <i id="startRideIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+        <span id="startRideLabel">Start Ride + Briefing</span>
+      </button>
+      <button id="openBillBtn" type="button" class="col-span-4 h-12 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 text-slate-900 font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="receipt" class="w-4 h-4"></i>
+        <span>Bill</span>
+      </button>
+    </div>
+    <!-- Google Maps style FABs -->
+    <div class="fixed right-4 bottom-40 z-[600] flex flex-col gap-2.5 pointer-events-auto">
+      <button id="markFab" type="button" title="Khadda mark karo" class="w-14 h-14 rounded-full bg-red-600 text-white text-3xl font-extrabold shadow-xl flex items-center justify-center active:scale-95 transition">+</button>
+      <button id="locFab" type="button" title="Meri location" class="w-14 h-14 rounded-full bg-white text-slate-800 text-2xl shadow-xl border border-slate-200 flex items-center justify-center active:scale-95 transition">◎</button>
+    </div>
+
   </div>
-</div>
 
-<script>
+  <!-- ================= MODAL: REPORT HAZARD WITH LANDMARK ================= -->
+  <div id="reportModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Khadda / Hazard Mark Karein</h2>
+          <p class="text-[11px] text-slate-500">Landmark likhein taake Urdu voice announcement mein wahi jagah boli jaye</p>
+        </div>
+        <button id="closeReportBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Hazard Type</label>
+          <select id="reportCategorySelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-900">
+            <option value="khadda">🕳️ Khadda (Pothole)</option>
+            <option value="gutter">🚨 Khula Gutter</option>
+            <option value="water">💧 Paani Khara</option>
+            <option value="construction">🚧 Road Khudai</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">City</label>
+          <select id="reportCitySelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-900">
+            <option value="Karachi">Karachi</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Lahore">Lahore</option>
+            <option value="Islamabad">Islamabad</option>
+            <option value="Rawalpindi">Rawalpindi</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Exact Jagah / Landmark</label>
+        <input id="reportLandmarkInput" type="text" placeholder="e.g. Karsaz Pull ke upar, Expo signal, Nursery bus stop" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Serious Warning Note (Optional)</label>
+        <input id="reportNoteInput" type="text" placeholder="e.g. Raat ko nazar nahi aata, left lane avoid karein" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900" />
+      </div>
+      <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200 text-xs">
+        <span class="font-semibold text-slate-600">Severity: <strong id="reportSevBadge" class="text-slate-900">Major</strong></span>
+        <span class="text-[10px] font-mono text-slate-500">1/5 Votes (Pending Verify)</span>
+      </div>
+      <button id="confirmReportBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Mark on Community Map</button>
+    </div>
+  </div>
 
-var MEMES = [
-  {t:"Arre bawa!", p:1.3, r:1.05},
-  {t:"Teri maa ka… khadda!", p:0.9, r:1.1},
-  {t:"Bhaag bsdk, khadda aa gaya!", p:1.2, r:1.2},
-  {t:"Daya, pata lagao! Ye khadda kis ne banaya?", p:0.8, r:0.95},
-  {t:"Paisa hi paisa hoga!", p:1.1, r:1.0},
-  {t:"Kya gunda banega re tu!", p:0.85, r:0.9},
-  {t:"Arre ruk ruk ruk, meri kamar!", p:1.25, r:1.15},
-  {t:"Ye khadda hai ya swimming pool?", p:1.0, r:1.0},
-  {t:"Sarkar so rahi hai kya?", p:0.95, r:0.95},
-  {t:"Oh bhai, maaro mujhe maaro!", p:1.2, r:1.1},
-  {t:"Khatam! Tata, bye bye!", p:1.15, r:1.1},
-  {t:"Abhi to party shuru hui hai!", p:1.1, r:1.05},
-  {t:"Meri gaadi ka satyanaas ho gaya!", p:0.9, r:1.05},
-  {t:"Khadda number ek, gaadi number zero!", p:1.0, r:1.05},
-  {t:"Ye to trailer tha, picture abhi baaki hai!", p:0.9, r:0.95},
-  {t:"Aye haye, nuksaan ho gaya!", p:1.2, r:1.1},
-  {t:"Jiyee Bhuttooo!", p:1.25, r:1.0, w:6}
-];
-var riding=false, lastHit=0, base=9.8, curPos=null, watchId=null, memeIdx=-1;
-var khadday = JSON.parse(localStorage.getItem('khadday')||'[]');
-var TYPES={khadda:{icon:'🕳️',name:'Khadda',days:0},gutter:{icon:'⚠️',name:'Khula Gutter',days:7},paani:{icon:'💧',name:'Paani Khara',days:1},khudai:{icon:'🚧',name:'Road Khudai',days:7}};
-function typeOf(k){ return TYPES[k.type||'khadda']||TYPES.khadda; }
-function isActive(k){
-  if((k.fixed||0)>=3) return false;
-  var d=typeOf(k).days;
-  if(d && Date.now()-k.time>d*24*3600*1000) return false;
-  return true;
-}
+  <!-- ================= MODAL: VOICE & SENSOR SETTINGS ================= -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Voice Alerts & Sensor</h2>
+          <p class="text-[11px] text-slate-500">Serious Urdu (default) ya Funny Meme Mode — 17 awazein, Jiyee Bhuttooo sab se zyada</p>
+        </div>
+        <button id="closeVoiceBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3.5">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-bold text-slate-900">Voice Style</div>
+            <div class="text-[11px] text-slate-500">Serious Urdu ya Funny mode (meme awazein)</div>
+          </div>
+          <button id="voiceStyleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Safety Urdu</button>
+        </div>
 
-function $(id){return document.getElementById(id);}
-function sensLabel(){
-  var v=+$('sens').value;
-  $('sensVal').textContent = v<=9?'(Halka jhatka bhi)':(v<=15?'(Normal)':'(Sirf zor ka jhatka)');
-}
-function save(){ localStorage.setItem('khadday', JSON.stringify(khadday)); }
-function sevOf(peak){ return peak>=26?['baap','Khaddon ka Baap']:peak>=17?['bara','Bara Khadda']:['chota','Chota Khadda']; }
+        <div id="voiceCardsWrap" class="space-y-2.5"></div>
 
-function render(){
-  $('totalCount').textContent = khadday.length;
-  var today = new Date().toDateString();
-  $('todayCount').textContent = khadday.filter(function(k){return new Date(k.time).toDateString()===today;}).length;
-  var worst = khadday.reduce(function(m,k){return Math.max(m,k.peak||0);},0);
-  $('worstSev').textContent = worst? sevOf(worst)[1].split(' ')[0] : '—';
-  if(!khadday.length) return;
-  $('list').innerHTML = khadday.slice().reverse().map(function(k,i){
-    if(!isActive(k)) return '';
-    var s=sevOf(k.peak||0), d=new Date(k.time);
-    var loc = (k.lat&&k.lng)? ' · <a target="_blank" href="https://www.google.com/maps?q='+k.lat+','+k.lng+'">Map par dekho</a>' : ' · location nahi mili';
-    var idx=khadday.length-1-i, votes=k.votes||0;
-    var badge=votes>=5?' <span class="sev" style="background:#046a38">✓ Logon ne verify kiya</span>':'';
-    return '<div class="khadda"><b>'+typeOf(k).icon+' '+typeOf(k).name+' #'+(khadday.length-i)+'</b> <span class="sev '+s[0]+'">'+s[1]+'</span>'+badge+'<br>'+
-      (k.place?('📍 '+k.place+'<br>'):'')+
-      d.toLocaleString()+' · jhatka '+k.peak.toFixed(1)+loc+'<br><i>"'+k.line+'"</i><br>'+
-      '<button onclick="vote('+idx+',1)" style="margin-top:6px;padding:6px 12px;border:0;border-radius:8px;background:#eef7f1;font-weight:700;cursor:pointer">👍 Sahi hai ('+votes+')</button> '+
-      '<button onclick="vote('+idx+',-1)" style="margin-top:6px;padding:6px 12px;border:0;border-radius:8px;background:#fdecea;font-weight:700;cursor:pointer">👎 Galat hai ('+(k.down||0)+')</button> '+
-      '<button onclick="voteFixed('+idx+')" style="margin-top:6px;padding:6px 12px;border:0;border-radius:8px;background:#e8f0fe;font-weight:700;cursor:pointer">✅ Theek ho gaya ('+(k.fixed||0)+'/3)</button></div>';
-  }).join('');
-}
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+              <span>Jhatka Sensitivity (6 halka — 22 sirf zor ka)</span>
+              <span id="sensText" class="text-orange-600">Normal (12)</span>
+            </div>
+            <input id="sensSlider" type="range" min="6" max="22" step="1" value="12" class="w-full accent-slate-900 cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+            <div>
+              <div class="text-xs font-bold text-slate-800">Min Speed Filter (10 km/h)</div>
+              <div class="text-[10px] text-slate-500">Khari bike par false trigger rokta hai</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="speedFilterChk" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-slate-900 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-function speak(line){
-  if(!$('voiceOn').checked || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(line.t);
-  u.lang='hi-IN'; u.pitch=line.p; u.rate=line.r; u.volume=1;
-  var vs=speechSynthesis.getVoices();
-  var v=vs.find(function(x){return /hi[-_]IN/i.test(x.lang);})||vs.find(function(x){return /ur[-_]PK/i.test(x.lang);});
-  if(v) u.voice=v;
-  speechSynthesis.speak(u);
-}
-function honk(){
-  try{
-    var ctx=honk.ctx||(honk.ctx=new (window.AudioContext||window.webkitAudioContext)());
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='square'; o.frequency.value=370;
-    g.gain.setValueAtTime(.18,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.36);
-  }catch(e){}
-}
+  <!-- ================= MODAL: BILL / CHALLAN ================= -->
+  <div id="billModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Khadda Map Bill</h2>
+          <p class="text-[11px] text-slate-500" id="billMetaText">Invoice ID: KM-0000</p>
+        </div>
+        <button id="closeBillBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3.5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Minor (<span id="bMinorCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 50)</span>
+            <span id="bMinorTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Major (<span id="bMajorCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 200)</span>
+            <span id="bMajorTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Severe (<span id="bSevereCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 500)</span>
+            <span id="bSevereTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
+          </div>
+          <div id="bSurchargeRow" class="hidden flex justify-between text-red-600 font-bold">
+            <span>Bad Road Surcharge</span>
+            <span class="tabular">Rs. 300</span>
+          </div>
+          <div class="pt-2.5 border-t border-dashed border-slate-300 flex items-baseline justify-between">
+            <span class="font-extrabold text-slate-900">Estimated Road Tax Claim</span>
+            <span class="text-2xl font-black text-slate-900 tabular">Rs. <span id="bGrandTot">0</span></span>
+          </div>
+        </div>
 
-function hitKhadda(peak){
-  var now=Date.now();
-  if(now-lastHit<2500) return;
-  lastHit=now;
-  var line, bag=[];
-  MEMES.forEach(function(m){ for(var i=0;i<(m.w||1);i++) bag.push(m); });
-  do{ line=bag[Math.floor(Math.random()*bag.length)]; }while(MEMES.indexOf(line)===memeIdx && Math.random()<0.7);
-  memeIdx=MEMES.indexOf(line);
-  var m=document.body; m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
-  honk();
-  if($('funnyMode').checked){ showBanner('💥 '+line.t); speak(line); }
-  else{
-    var sevTxt=sevOf(peak)[1];
-    showBanner('💥 '+sevTxt+' mark ho gaya');
-    speakUrdu('Khadda mark ho gaya hai. '+sevTxt+'. Location save kar li gayi hai.');
-  }
-  if($('vibOn').checked && navigator.vibrate) navigator.vibrate([120,60,180]);
-  khadday.push({time:now, peak:peak, line:line.t,
-    lat:($('gpsOn').checked&&curPos)?curPos.lat:null,
-    lng:($('gpsOn').checked&&curPos)?curPos.lng:null});
-  save(); render(); drawPins();
-}
+        <div class="grid grid-cols-2 gap-2">
+          <button id="downloadPngBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Download PNG
+          </button>
+          <button id="copyTextBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            Copy Report
+          </button>
+        </div>
 
-function onMotion(e){
-  var a=e.accelerationIncludingGravity; if(!a||a.x===null) return;
-  var mag=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
-  base=base*0.92+mag*0.08;
-  var jolt=Math.abs(mag-base);
-  var thr=+$('sens').value;
-  if(jolt>thr) hitKhadda(jolt+9.8);
-}
+        <div class="grid grid-cols-2 gap-2">
+          <a id="gmapsLink" href="https://www.google.com/maps?q=24.890,67.088" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            Open in G-Maps
+          </a>
+          <button id="resetHazardsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Reset Demo
+          </button>
+        </div>
+        <div id="billToast" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2"></div>
+      </div>
+    </div>
+  </div>
 
-function toggleRide(){
-  if(riding){ stopRide(); return; }
-  function begin(){
-    riding=true;
-    window.addEventListener('devicemotion',onMotion);
-    if($('gpsOn').checked && navigator.geolocation){
-      watchId=navigator.geolocation.watchPosition(function(p){
-        curPos={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}; drawPins(); proximityCheck();
-      },function(){},{enableHighAccuracy:true,maximumAge:5000});
-    }
-    $('startBtn').textContent='⏹ RIDE BAND KARO';
-    $('startBtn').classList.add('on');
-    $('status').textContent='Ride chal rahi hai… khadda aate hi awaz ayegi 🔊';
-    speak({t:"Chalo bhai, khadde ginna shuru!",p:1.1,r:1.05});
-  }
-  if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
-    DeviceMotionEvent.requestPermission().then(function(r){
-      if(r==='granted') begin();
-      else $('status').textContent='Sensor ki ijazat nahi mili. Settings me motion permission on karo.';
-    }).catch(function(){ $('status').textContent='Sensor permission me masla aya.'; });
-  } else if('DeviceMotionEvent' in window){ begin(); }
-  else { $('status').textContent='Is phone/browser me motion sensor nahi mila. Test button se awaz sun lo.'; }
-}
-function stopRide(){
-  riding=false;
-  window.removeEventListener('devicemotion',onMotion);
-  if(watchId!==null) navigator.geolocation.clearWatch(watchId);
-  $('startBtn').textContent='▶ RIDE SHURU KARO';
-  $('startBtn').classList.remove('on');
-  $('status').textContent='Ride band. Kul khadday: '+khadday.length;
-}
-function testKhadda(){ hitKhadda(14+Math.random()*16); }
-function clearAll(){
-  if(!khadday.length) return;
-  if(confirm('Saari khadda list saaf kar dun?')){ khadday=[]; save(); $('list').innerHTML='<p style="color:#678;font-size:13px;margin:6px 0">List saaf ho gayi.</p>'; render(); }
-}
-function shareReport(){
-  if(!khadday.length){ alert('Pehle kuch khadday to milne do 😄'); return; }
-  var lines=['🕳️ KHADDA MAP — Khadda Report','Kul khadday: '+khadday.length,''];
-  khadday.forEach(function(k,i){
-    lines.push((i+1)+'. '+new Date(k.time).toLocaleString()+' — '+sevOf(k.peak||0)[1]+
-      ((k.lat&&k.lng)?' — https://www.google.com/maps?q='+k.lat+','+k.lng:''));
-  });
-  lines.push('','Meherbani kar ke ye khadday bhar dein. — Ek pareshan shehri');
-  var text=lines.join('\n');
-  if(navigator.share){ navigator.share({title:"Khadda Map",text:text}).catch(function(){}); }
-  else{ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'); }
-}
-var map=null, mapLayer=null;
-function initMap(){
-  if(map || typeof L==='undefined') return;
-  map=L.map('map',{zoomControl:false}).setView([24.8608,67.0011],12);
-  L.control.zoom({position:'bottomright'}).addTo(map);
-  var tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-  tiles.on('tileerror',function(){
-    var b=$('memeLine');
-    if(b.style.display!=='block'){ b.textContent='Map load nahi ho raha. Internet on kar ke app dobara kholo.'; b.style.display='block'; }
-  });
-  tiles.addTo(map);
-  mapLayer=L.layerGroup().addTo(map);
-  map.on('click',function(e){
-    var place=$('placeName').value.trim();
-    if(confirm('Yahan khadda mark kar dun?'+(place?(' Jagah: '+place):'')))
-      addKhadda(+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6),+$('placeSize').value,place);
-  });
-  drawPins();
-}
-function drawPins(){
-  if(!map) return;
-  mapLayer.clearLayers();
-  var pts=[];
-  khadday.forEach(function(k,i){
-    if(!k.lat||!k.lng||!isActive(k)) return;
-    pts.push([k.lat,k.lng]);
-    L.marker([k.lat,k.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:30px;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.4)">'+typeOf(k).icon+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mapLayer)
-      .bindPopup('<b>Khadda #'+(i+1)+'</b> — '+sevOf(k.peak||0)[1]+((k.votes||0)>=5?' ✓ verified':'')+'<br>'+(k.place?('📍 '+k.place+'<br>'):'')+'👍 '+(k.votes||0)+' logon ne sahi kaha<br><i>"'+k.line+'"</i><br>'+
-        '<a target="_blank" href="https://www.google.com/maps?q='+k.lat+','+k.lng+'">Google Maps me kholo</a>');
-  });
-  if(pts.length>1) L.polyline(pts,{color:'#d92d20',weight:3,dashArray:'6 6'}).addTo(mapLayer);
-  if(curPos) L.circleMarker([curPos.lat,curPos.lng],{radius:8,color:'#046a38',fillColor:'#f5c518',fillOpacity:1})
-    .addTo(mapLayer).bindPopup('Aap yahan ho');
-  if(pts.length) map.fitBounds(pts,{padding:[30,30]});
-  else if(curPos) map.setView([curPos.lat,curPos.lng],15);
-}
+  <!-- ================= MODAL: INSTALL PWA ================= -->
+  <div id="installModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-5">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-black flex items-center justify-center text-sm">🕳️</div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Install Khadda Map</h3>
+            <p class="text-[11px] text-slate-500">Mobile par App ki tarah install karein</p>
+          </div>
+        </div>
+        <button id="closeInstallBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="nativeInstallWrap" class="hidden mb-3">
+        <button id="nativeInstallBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">Install App (One Tap)</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+        <div>
+          <div class="font-bold text-slate-900">Android (Chrome)</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Menu (⋮) → <strong>Add to Home screen</strong> / <strong>Install app</strong></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <div class="font-bold text-slate-900">iPhone (Safari)</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Share (□↑) → <strong>Add to Home Screen</strong></div>
+        </div>
+      </div>
+      <button id="okInstallBtn" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Done</button>
+    </div>
+  </div>
 
-function speakUrdu(text){
-  if(!$('voiceOn').checked || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(text);
-  u.lang='hi-IN'; u.rate=0.95; u.pitch=1.0;
-  var vs=speechSynthesis.getVoices();
-  var v=vs.find(function(x){return /hi[-_]IN/i.test(x.lang);})||vs.find(function(x){return /ur[-_]PK/i.test(x.lang);});
-  if(v) u.voice=v;
-  speechSynthesis.speak(u);
-}
-function nearEnough(k){
-  if(!curPos||!k.lat) return true;
-  return distM(curPos.lat,curPos.lng,k.lat,k.lng)<=500;
-}
-function vote(idx,dir){
-  var k=khadday[idx]; if(!k) return;
-  if(!nearEnough(k)){ alert('Vote sirf wahi de sakta hai jo is jagah ke qareeb ho. Wahan ja kar vote do, taake jhooti report na bane.'); return; }
-  k.votes=Math.max(0,(k.votes||0)+(dir>0?1:0));
-  k.down=Math.max(0,(k.down||0)+(dir<0?1:0));
-  save(); render(); drawPins();
-  if(dir>0 && k.votes===5) speakUrdu('Shukriya. Ye khadda logon ne verify kar liya hai. Ab ye pakka khadda hai.');
-}
-function addKhadda(lat,lng,peak,place){
-  var type=$('placeType')?$('placeType').value:'khadda';
-  khadday.push({time:Date.now(),peak:peak,line:'Logon ka mark kiya hua',lat:lat,lng:lng,place:place||'',votes:1,down:0,fixed:0,type:type,manual:true});
-  save(); render(); drawPins(); pushToLive(khadday[khadday.length-1]);
-  speakUrdu(typeOf({type:type}).name+' mark ho gaya hai'+(place?(', '+place):'')+'. Aas paas anay walon ko warning mil jayegi.');
-}
-function voteFixed(idx){
-  var k=khadday[idx]; if(!k) return;
-  if(!nearEnough(k)){ alert('Theek honay ka vote sirf wahi de sakta hai jo is jagah ke qareeb ho.'); return; }
-  k.fixed=(k.fixed||0)+1;
-  save(); render(); drawPins();
-  if(k.fixed>=3) speakUrdu('Mubarak ho. Ye masla theek ho gaya hai, map se hata diya gaya hai.');
-}
-function markHere(){
-  if(!curPos){ alert('Pehle Ride Shuru karo taake GPS location mil jaye, ya map par tap kar ke mark karo.'); return; }
-  addKhadda(curPos.lat,curPos.lng,+$('placeSize').value,$('placeName').value.trim());
-}
-function distM(a,b,c,d){
-  var R=6371000, p=Math.PI/180;
-  var x=(d-b)*p*Math.cos((a+c)/2*p), y=(c-a)*p;
-  return Math.sqrt(x*x+y*y)*R;
-}
-var warned={};
-function proximityCheck(){
-  if(!curPos) return;
-  khadday.forEach(function(k,i){
-    if(!k.lat||!k.lng||!isActive(k)) return;
-    var d=distM(curPos.lat,curPos.lng,k.lat,k.lng);
-    if(d<160 && d>25 && !warned[i]){
-      warned[i]=true;
-      var msg='Savdhaan! Aage '+Math.round(d)+' meter par '+typeOf(k).name+' hai, '+sevOf(k.peak||0)[1]+(k.place?(', '+k.place):'')+'. Aahista chalao.';
-      showBanner('⚠️ '+msg);
-      honk(); speakUrdu(msg);
-      if($('vibOn').checked && navigator.vibrate) navigator.vibrate([200,80,200]);
-    }
-    if(d>400) delete warned[i];
-  });
-}
-var routeLine=null;
-function planRoute(){
-  var dest=$('dest').value.trim();
-  if(!dest){ alert('Pehle jagah ka naam likho.'); return; }
-  if(!curPos){ alert('Pehle Ride Shuru karo taake aap ki location mil jaye.'); return; }
-  $('routeInfo').textContent='Route dhoondh raha hun…';
-  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(dest+', Pakistan'))
-    .then(function(r){return r.json();})
-    .then(function(res){
-      if(!res.length){ $('routeInfo').textContent='Ye jagah nahi mili. Naam dobara likho, masalan: Saddar Karachi'; return; }
-      var dlat=+res[0].lat, dlng=+res[0].lon;
-      var url='https://router.project-osrm.org/route/v1/driving/'+curPos.lng+','+curPos.lat+';'+dlng+','+dlat+'?overview=full&geometries=geojson';
-      return fetch(url).then(function(r){return r.json();}).then(function(rt){
-        if(!rt.routes||!rt.routes.length){ $('routeInfo').textContent='Route nahi mila.'; return; }
-        var coords=rt.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];});
-        var km=(rt.routes[0].distance/1000).toFixed(1), min=Math.round(rt.routes[0].duration/60);
-        if(map){
-          if(routeLine) map.removeLayer(routeLine);
-          routeLine=L.polyline(coords,{color:'#046a38',weight:5}).addTo(map);
-          map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
+  <canvas id="exportCanvas" width="720" height="880" class="hidden"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LEVELS = {
+        minor: { label: 'Minor', ur: 'chhota', price: 50, pinClass: 'sg-pin-minor', dotColor: '#f59e0b' },
+        major: { label: 'Major', ur: 'bada', price: 200, pinClass: 'sg-pin-major', dotColor: '#ea580c' },
+        severe: { label: 'Severe', ur: 'bahut bada khatarnak', price: 500, pinClass: 'sg-pin-severe', dotColor: '#dc2626' }
+      };
+      const VERIFY_THRESHOLD = 5;
+      const FIXED_THRESHOLD = 3;
+      const SURCHARGE = 300;
+      const COOLDOWN_MS = 2500;
+      function sensLabel(v){ return v<=9 ? 'Halka jhatka bhi ('+v+')' : v<=15 ? 'Normal ('+v+')' : 'Sirf zor ka jhatka ('+v+')'; }
+      const MEMES = [
+        {t:"Arre bawa!", p:1.3, r:1.05},
+        {t:"Teri maa ka… khadda!", p:0.9, r:1.1},
+        {t:"Bhaag bsdk, khadda aa gaya!", p:1.2, r:1.2},
+        {t:"Daya, pata lagao! Ye khadda kis ne banaya?", p:0.8, r:0.95},
+        {t:"Paisa hi paisa hoga!", p:1.1, r:1.0},
+        {t:"Kya gunda banega re tu!", p:0.85, r:0.9},
+        {t:"Arre ruk ruk ruk, meri kamar!", p:1.25, r:1.15},
+        {t:"Ye khadda hai ya swimming pool?", p:1.0, r:1.0},
+        {t:"Sarkar so rahi hai kya?", p:0.95, r:0.95},
+        {t:"Oh bhai, maaro mujhe maaro!", p:1.2, r:1.1},
+        {t:"Khatam! Tata, bye bye!", p:1.15, r:1.1},
+        {t:"Abhi to party shuru hui hai!", p:1.1, r:1.05},
+        {t:"Meri gaadi ka satyanaas ho gaya!", p:0.9, r:1.05},
+        {t:"Khadda number ek, gaadi number zero!", p:1.0, r:1.05},
+        {t:"Ye to trailer tha, picture abhi baaki hai!", p:0.9, r:0.95},
+        {t:"Aye haye, nuksaan ho gaya!", p:1.2, r:1.1},
+        {t:"Jiyee Bhuttooo!", p:1.25, r:1.0, w:6}
+      ];
+      let memeIdx = -1;
+      function pickMeme(){
+        const bag=[]; MEMES.forEach(m=>{ for(let i=0;i<(m.w||1);i++) bag.push(m); });
+        let line; do{ line=bag[Math.floor(Math.random()*bag.length)]; }while(MEMES.indexOf(line)===memeIdx && Math.random()<0.7);
+        memeIdx=MEMES.indexOf(line); return line;
+      }
+      const CAT_DAYS = { khadda:0, gutter:7, water:1, construction:7 };
+      function isActiveHazard(h){
+        if (h.fixedVotes >= FIXED_THRESHOLD) return false;
+        const days = CAT_DAYS[h.category] || 0;
+        if (days && h.createdAt && Date.now()-h.createdAt > days*24*3600*1000) return false;
+        return true;
+      }
+
+      // Local Karachi landmark fallback (if Nominatim rate-limits)
+      const KARACHI_PLACES = {
+        'nursery shahrah-e-faisal': { lat: 24.8732, lng: 67.0748, name: 'Nursery, Shahrah-e-Faisal' },
+        'nursery': { lat: 24.8732, lng: 67.0748, name: 'Nursery, Shahrah-e-Faisal' },
+        'karsaz': { lat: 24.8794, lng: 67.0865, name: 'Karsaz Bridge' },
+        'university road': { lat: 24.9089, lng: 67.0935, name: 'University Road' },
+        'expo': { lat: 24.9018, lng: 67.0836, name: 'Expo Centre' },
+        'saddar': { lat: 24.8568, lng: 67.0195, name: 'Saddar Karachi' },
+        'landhi': { lat: 24.8412, lng: 67.1976, name: 'Landhi Industrial Area' },
+        'korangi': { lat: 24.8351, lng: 67.1251, name: 'Korangi Crossing' },
+        'gulshan': { lat: 24.9207, lng: 67.0933, name: 'Gulshan-e-Iqbal' },
+        'clifton': { lat: 24.8138, lng: 67.0300, name: 'Clifton Karachi' },
+        'drigh road': { lat: 24.8842, lng: 67.0972, name: 'Drigh Road' }
+      };
+
+      function shortHash(seed) {
+        let h = 2166136261;
+        const s = String(seed);
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
         }
-        var near=khadday.filter(function(k){
-          if(!k.lat||!k.lng||!isActive(k)) return false;
-          return coords.some(function(c){ return distM(k.lat,k.lng,c[0],c[1])<70; });
+        return (h >>> 0).toString(16).padStart(8, '0');
+      }
+
+      const CAT_META = {
+        khadda: { label: 'Khadda', emoji: '🕳️' },
+        gutter: { label: 'Khula Gutter', emoji: '🚨' },
+        water: { label: 'Paani Khara', emoji: '💧' },
+        construction: { label: 'Road Khudai', emoji: '🚧' }
+      };
+
+      function getDeviceHash() {
+        try {
+          let id = localStorage.getItem('sg_device_hash');
+          if (!id) {
+            id = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+            localStorage.setItem('sg_device_hash', id);
+          }
+          return id;
+        } catch (e) { return 'dev_temp'; }
+      }
+
+      const DEFAULT_HAZARDS = [
+        { id: 'hz_1', severity: 'minor', lat: 24.8732, lng: 67.0748, category: 'khadda', note: 'Left lane par lagatar chhote khadde', landmark: 'Nursery Bus Stop', votes: 2, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_1_24.8732'), gForce: 1.4, time: 'Community' },
+        { id: 'hz_2', severity: 'major', lat: 24.8794, lng: 67.0865, category: 'khadda', note: 'Pull ke joint ke paas gehra khadda — bike slow rakhein', landmark: 'Karsaz Pull ke upar', votes: 5, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_2_24.8794'), gForce: 2.5, time: 'Community' },
+        { id: 'hz_3', severity: 'minor', lat: 24.8842, lng: 67.0972, category: 'water', note: 'Paani khara hone se khadda chhupa hua hai', landmark: 'Drigh Road Service Lane', votes: 1, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_3_24.8842'), gForce: 1.5, time: 'Community' },
+        { id: 'hz_4', severity: 'severe', lat: 24.8925, lng: 67.0912, category: 'gutter', note: 'Khula gutter / manhole — raat ko intehai khatarnak', landmark: 'Stadium Road Junction', votes: 7, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_4_24.8925'), gForce: 3.8, time: 'Community' },
+        { id: 'hz_5', severity: 'major', lat: 24.9018, lng: 67.0836, category: 'construction', note: 'Road khudai aur mitti — slip hone ka khatra', landmark: 'Expo Centre Signal', votes: 4, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_5_24.9018'), gForce: 2.7, time: 'Community' },
+        { id: 'hz_6', severity: 'minor', lat: 24.9089, lng: 67.0935, category: 'khadda', note: 'Uneven patch near U-turn', landmark: 'University Road Track', votes: 3, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_6_24.9089'), gForce: 1.6, time: 'Community' }
+      ];
+
+      const state = {
+        riding: false,
+        muted: false,
+        voiceStyle: 'safety', // 'safety' (Urdu warnings) | 'meme'
+        sensitivity: 12,
+        speedFilter: false,
+        startTime: null,
+        durationTimer: null,
+        routeDistanceKm: 0,
+        routeEtaMin: 0,
+        routeCoords: [],
+        hazards: JSON.parse(JSON.stringify(DEFAULT_HAZARDS)),
+        routeHazards: [],
+        warnedIds: new Set(),
+        lastGps: null,
+        speedKmh: 0,
+        lastTriggerAt: 0,
+        pendingReportSev: 'major',
+        invoiceId: 'KM-' + Math.floor(1000 + Math.random() * 9000),
+        customAudioUrls: { minor: null, major: null, severe: null },
+        customAudioNames: { minor: '', major: '', severe: '' },
+        watchId: null,
+        motionHandler: null,
+        audioCtx: null,
+        toastTimer: null,
+        deferredPrompt: null
+      };
+
+      // Load saved community hazards & prefs safely
+      try {
+        const saved = localStorage.getItem('khadda_map_v1_data')||localStorage.getItem('saeen_gormint_v3_data');
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (Array.isArray(p.hazards) && p.hazards.length) state.hazards = p.hazards;
+          if (p.voiceStyle === 'safety' || p.voiceStyle === 'meme') state.voiceStyle = p.voiceStyle;
+          if (p.sensitivity>=6 && p.sensitivity<=22) state.sensitivity = p.sensitivity;
+          if (typeof p.speedFilter === 'boolean') state.speedFilter = p.speedFilter;
+        }
+      } catch (e) {}
+
+      function persistData() {
+        try {
+          localStorage.setItem('khadda_map_v1_data', JSON.stringify({
+            hazards: state.hazards,
+            voiceStyle: state.voiceStyle,
+            sensitivity: state.sensitivity,
+            speedFilter: state.speedFilter
+          }));
+        } catch (e) {}
+      }
+
+      // ---------- AUDIO & URDU VOICE ----------
+      function getAudioCtx() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) state.audioCtx = new AC();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function playAlertTone(severity) {
+        if (state.muted) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(severity === 'severe' ? 880 : 660, now);
+        osc.frequency.setValueAtTime(severity === 'severe' ? 620 : 520, now + 0.12);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      function honk() {
+        if (state.muted) return;
+        const ctx = getAudioCtx(); if (!ctx) return;
+        try {
+          const o=ctx.createOscillator(), gn=ctx.createGain();
+          o.type='square'; o.frequency.value=370;
+          gn.gain.setValueAtTime(.18,ctx.currentTime);
+          gn.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
+          o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.36);
+        } catch(e){}
+      }
+
+      function speakText(text, severity, meme) {
+        if (state.muted) return;
+        if (state.voiceStyle === 'meme' && meme && !state.customAudioUrls[severity]) {
+          honk();
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(meme.t);
+              u.lang='hi-IN'; u.pitch=meme.p; u.rate=meme.r; u.volume=1;
+              const voices = window.speechSynthesis.getVoices() || [];
+              const v = voices.find(x => /hi[-_]IN/i.test(x.lang)) || voices.find(x => /ur|hi|en-IN/i.test(x.lang));
+              if (v) u.voice = v;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
+          return;
+        }
+        if (state.voiceStyle === 'meme' && severity && state.customAudioUrls[severity]) {
+          try {
+            const a = new Audio(state.customAudioUrls[severity]);
+            a.play().catch(() => playAlertTone(severity));
+            return;
+          } catch (e) {}
+        }
+        playAlertTone(severity || 'major');
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.rate = 0.98;
+            u.pitch = 1.0;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const v = voices.find(x => /ur|hi|en-IN/i.test(x.lang));
+            if (v) u.voice = v;
+            window.speechSynthesis.speak(u); // synchronous inside click gesture
+          } catch (e) {}
+        }
+      }
+
+      function showBanner(title, msg, dotColor) {
+        document.getElementById('alertToastTitle').textContent = title;
+        document.getElementById('alertToastMsg').textContent = msg;
+        document.getElementById('alertToastDot').style.background = dotColor || '#dc2626';
+        const wrap = document.getElementById('alertToast');
+        wrap.classList.remove('hidden');
+        const card = document.getElementById('alertToastCard');
+        card.classList.remove('toast-anim');
+        void card.offsetWidth;
+        card.classList.add('toast-anim');
+
+        const app = document.getElementById('appWrap');
+        app.classList.remove('shake-now');
+        void app.offsetWidth;
+        app.classList.add('shake-now');
+
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => wrap.classList.add('hidden'), 3400);
+      }
+
+      // ---------- GEOMETRY HELPERS ----------
+      function haversineM(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function minDistToRouteM(lat, lng) {
+        if (!state.routeCoords.length) return Infinity;
+        let min = Infinity;
+        const step = Math.max(1, Math.floor(state.routeCoords.length / 120));
+        for (let i = 0; i < state.routeCoords.length; i += step) {
+          const d = haversineM(lat, lng, state.routeCoords[i][0], state.routeCoords[i][1]);
+          if (d < min) min = d;
+        }
+        return min;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      }
+
+      // ---------- MAP ----------
+      let map = null;
+      let markerLayer = null;
+      let routeLine = null;
+      let liveDot = null;
+
+      function initMap() {
+        const box = document.getElementById('rideMap');
+        if (!box) return;
+        if (typeof L === 'undefined') {
+          box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#475569;font-size:13px;">Map library load nahi hui — internet ke sath browser mein open karein.</div>';
+          return;
+        }
+        map = L.map('rideMap', { center: [24.890, 67.088], zoom: 13, zoomControl: false });
+        const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap',
+          maxZoom: 19
         });
-        var html='<b>Route:</b> '+km+' km, takreeban '+min+' minute.<br>';
-        if(near.length){
-          html+='<div style="background:#fff4e5;border:1px solid #f5c518;border-radius:12px;padding:12px;margin-top:8px">'+
-            '<b style="color:#d92d20">⚠️ Serious Update — aage '+near.length+' khatarnak jaghein:</b><br>'+
-            near.map(function(k,i){return '('+(i+1)+') '+typeOf(k).icon+' '+(k.place||'Naam nahi diya')+' — '+typeOf(k).name+', '+sevOf(k.peak||0)[1]+', '+(k.votes||0)+' votes'+((k.votes||0)>=5?' ✓ verified':'');}).join('<br>')+'</div>';
-          speakUrdu('Route tayyar hai. '+km+' kilometer. Savdhaan, aage '+near.length+' khatarnak jaghein hain. '+
-            near.map(function(k){return (k.place?k.place+' par ':'')+typeOf(k).name+', '+sevOf(k.peak||0)[1];}).join('. ')+'. Aahista chalana.');
-        }else{
-          html+='✅ Is raste par koi mark kiya hua khadda nahi hai.';
-          speakUrdu('Route tayyar hai. '+km+' kilometer. Is raste par koi mark kiya hua khadda nahi hai.');
+        let tileErrShown = false;
+        tiles.on('tileerror', () => {
+          if (tileErrShown) return; tileErrShown = true;
+          showBanner('Map Load Nahi Ho Raha', 'Internet on kar ke app dobara kholo. Map ki tasveerein nahi aa rahi.', '#dc2626');
+        });
+        tiles.addTo(map);
+        map.on('click', (e) => {
+          if (confirm('Yahan khadda mark kar dun?')) {
+            state.pendingCoords = { lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) };
+            state.pendingReportSev = 'major';
+            document.getElementById('reportSevBadge').textContent = LEVELS.major.label;
+            document.getElementById('reportModal').classList.remove('hidden');
+          }
+        });
+        markerLayer = L.layerGroup().addTo(map);
+
+        box.addEventListener('click', (e) => {
+          const vBtn = e.target.closest('[data-vote-id]');
+          if (vBtn) {
+            voteHazard(vBtn.dataset.voteId, 1);
+            return;
+          }
+          const dBtn = e.target.closest('[data-down-id]');
+          if (dBtn) {
+            voteHazard(dBtn.dataset.downId, -1);
+            return;
+          }
+          const fBtn = e.target.closest('[data-fix-id]');
+          if (fBtn) {
+            markFixedHazard(fBtn.dataset.fixId);
+            return;
+          }
+          const sBtn = e.target.closest('[data-speak-id]');
+          if (sBtn) {
+            getAudioCtx();
+            const h = state.hazards.find(x => x.id === sBtn.dataset.speakId);
+            if (h) announceHazard(h, 100);
+          }
+        });
+      }
+
+      function renderMap() {
+        if (!map || !markerLayer) return;
+        markerLayer.clearLayers();
+        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+        if (liveDot) { map.removeLayer(liveDot); liveDot = null; }
+
+        if (state.routeCoords.length >= 2) {
+          routeLine = L.polyline(state.routeCoords, {
+            color: '#111827',
+            weight: 4,
+            opacity: 0.92,
+            lineJoin: 'round',
+            lineCap: 'round'
+          }).addTo(map);
         }
-        $('routeInfo').innerHTML=html;
+
+        const activeHazards = state.hazards.filter(isActiveHazard);
+        activeHazards.forEach(h => {
+          const meta = LEVELS[h.severity];
+          const isVerified = h.votes >= VERIFY_THRESHOLD;
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="sg-pin ${meta.pinClass} ${isVerified ? 'sg-pin-verified' : ''}">${(CAT_META[h.category]||CAT_META.khadda).emoji}${isVerified ? '<span class="sg-pin-badge">✓</span>' : ''}</div>`,
+            iconSize: h.severity === 'severe' ? [32, 32] : [28, 28],
+            iconAnchor: h.severity === 'severe' ? [16, 16] : [14, 14]
+          });
+          const statusBadge = isVerified
+            ? `<span style="background:#dcfce7;color:#166534;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">✓ Logon ne verify kiya (${h.votes})</span>`
+            : `<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">${h.votes}/${VERIFY_THRESHOLD} Votes</span>`;
+
+          const popup = `
+            <div style="min-width:215px;padding:2px 0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                <strong style="color:${meta.dotColor};font-size:12px;">${meta.label} Khadda</strong>
+                ${statusBadge}
+              </div>
+              <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:2px;">${(CAT_META[h.category] || CAT_META.khadda).emoji} ${escapeHtml(h.landmark)}</div>
+              ${h.note ? `<div style="font-size:11px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 6px;margin-bottom:5px;">${escapeHtml(h.note)}</div>` : ''}
+              <div style="font-size:10px;color:#64748b;font-family:monospace;margin-bottom:8px;">tx:${h.tx} • ${h.gForce.toFixed(1)}g • Rs.${meta.price}</div>
+              <div style="display:flex;gap:5px;margin-bottom:5px;">
+                <button type="button" data-vote-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#10b981;color:#fff;font-size:10px;font-weight:800;border:none;cursor:pointer;">👍 Sahi hai (${h.votes})</button>
+                <button type="button" data-down-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:800;border:none;cursor:pointer;">👎 Galat hai (${h.downVotes||0})</button>
+              </div>
+              <div style="display:flex;gap:5px;margin-bottom:5px;">
+                <button type="button" data-fix-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#e0f2fe;color:#0c4a6e;font-size:10px;font-weight:800;border:none;cursor:pointer;">✅ Theek ho gaya (${h.fixedVotes}/${FIXED_THRESHOLD})</button>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" data-speak-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#111827;color:#fff;font-size:10px;font-weight:800;border:none;cursor:pointer;">🔊 Urdu Alert</button>
+                <a href="https://www.google.com/maps?q=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer" style="flex:1;padding:6px 4px;border-radius:8px;background:#0284c7;color:#fff;font-size:10px;font-weight:800;text-align:center;text-decoration:none;">G-Maps</a>
+              </div>
+            </div>
+          `;
+          L.marker([h.lat, h.lng], { icon }).bindPopup(popup).addTo(markerLayer);
+        });
+
+        if (state.lastGps) {
+          liveDot = L.circleMarker([state.lastGps.lat, state.lastGps.lng], {
+            radius: 7, color: '#fff', weight: 3, fillColor: '#0284c7', fillOpacity: 1
+          }).addTo(map);
+        }
+      }
+
+      // ---------- COMMUNITY CONSENSUS ACTIONS ----------
+      function nearEnough(h){
+        if (!state.lastGps) return true;
+        return haversineM(state.lastGps.lat, state.lastGps.lng, h.lat, h.lng) <= 500;
+      }
+      function voteHazard(id, dir) {
+        const h = state.hazards.find(x => x.id === id);
+        if (!h) return;
+        if (!nearEnough(h)) { alert('Vote sirf wahi de sakta hai jo is jagah ke qareeb ho (500m). Wahan ja kar vote do, taake jhooti report na bane.'); return; }
+        if (dir === -1) {
+          h.downVotes = (h.downVotes || 0) + 1;
+          persistData(); renderMap(); updateUI();
+          showBanner('Galat Report Note Ho Gayi', `${h.landmark} • ${h.downVotes} logon ne galat kaha`, '#dc2626');
+          return;
+        }
+        castLiveVote(h, 'verify');
+        const wasVerified = h.votes >= VERIFY_THRESHOLD;
+        h.votes += 1;
+        h.voted = true;
+        persistData();
+        computeRouteHazards();
+        renderMap();
+        updateUI();
+        if (!wasVerified && h.votes >= VERIFY_THRESHOLD) {
+          showBanner('Community Verified ✓', `${h.landmark} ab 5+ votes se Verified hazard hai!`, '#10b981');
+          speakText(`${h.landmark} par khadda community ne verify kar diya hai.`, h.severity);
+        } else {
+          showBanner('Vote Recorded', `${h.landmark} • ${h.votes} approvals`, '#10b981');
+        }
+      }
+
+      function markFixedHazard(id) {
+        const h = state.hazards.find(x => x.id === id);
+        if (!h) return;
+        if (!nearEnough(h)) { alert('Theek honay ka vote sirf wahi de sakta hai jo is jagah ke qareeb ho (500m).'); return; }
+        castLiveVote(h, 'fixed');
+        h.fixedVotes += 1;
+        h.fixedVoted = true;
+        persistData();
+        computeRouteHazards();
+        renderMap();
+        updateUI();
+        if (h.fixedVotes >= FIXED_THRESHOLD) {
+          showBanner('Resolved & Archived', `${h.landmark} ab fixed mark ho kar map se hat gaya.`, '#0284c7');
+        } else {
+          showBanner('Fixed Vote Added', `${h.landmark} • ${h.fixedVotes}/${FIXED_THRESHOLD} fixed reports`, '#0284c7');
+        }
+      }
+
+      function announceHazard(h, distMeters) {
+        const meta = LEVELS[h.severity];
+        const catName = (CAT_META[h.category] || CAT_META.khadda).label;
+        if (state.voiceStyle === 'meme') {
+          const meme = pickMeme();
+          showBanner('💥 ' + meme.t, `${catName} — ${h.landmark}`, meta.dotColor);
+          speakText(meme.t, h.severity, meme);
+          if (navigator.vibrate) navigator.vibrate([120,60,180]);
+          return;
+        }
+        const msg = distMeters > 0
+          ? `Savdhaan! Aage ${Math.round(distMeters)} meter par ${catName} hai, ${meta.ur}, ${h.landmark}. Aahista chalao.`
+          : `Khadda mark ho gaya hai. ${meta.label}. Location save kar li gayi hai.`;
+        showBanner(h.votes >= VERIFY_THRESHOLD ? 'Verified Hazard Alert ✓' : 'Hazard Ahead', msg, meta.dotColor);
+        honk();
+        speakText(msg, h.severity);
+        if (navigator.vibrate) navigator.vibrate([200,80,200]);
+      }
+
+      function speakRouteBriefing() {
+        const verified = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD);
+        if (!state.routeHazards.length) {
+          const msg = 'Aapke route par filhal koi report shuda khadda nahi mila. Ehtiyat se safar karein.';
+          showBanner('Route Clear', msg, '#10b981');
+          speakText(msg, 'minor');
+          return;
+        }
+        const top = state.routeHazards.slice(0, 6);
+        const listTxt = top.map(h => `${h.landmark} par ${(CAT_META[h.category]||CAT_META.khadda).label}, ${LEVELS[h.severity].ur}${h.votes>=VERIFY_THRESHOLD?', verified':''}`).join('. ');
+        const msg = `Route tayyar hai. Savdhaan, aage ${state.routeHazards.length} khatarnak jaghein hain, jin mein ${verified.length} verified hain. ${listTxt}. Aahista chalana.`;
+        showBanner(`${state.routeHazards.length} Hazards on Route`, msg, '#ea580c');
+        speakText(msg, top[0].severity);
+      }
+
+      // ---------- OPEN-SOURCE ROUTING (NOMINATIM + OSRM) ----------
+      async function geocodePlace(query) {
+        const key = String(query || '').trim().toLowerCase();
+        if (KARACHI_PLACES[key]) return KARACHI_PLACES[key];
+        for (const k of Object.keys(KARACHI_PLACES)) {
+          if (key.includes(k)) return KARACHI_PLACES[k];
+        }
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length) {
+              return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), name: data[0].display_name.split(',')[0] };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function computeRouteHazards() {
+        const active = state.hazards.filter(isActiveHazard);
+        state.routeHazards = active.filter(h => minDistToRouteM(h.lat, h.lng) <= 200);
+        const strip = document.getElementById('routeAlertStrip');
+        const txt = document.getElementById('routeAlertText');
+        if (state.routeCoords.length >= 2) {
+          strip.classList.remove('hidden');
+          const verCount = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
+          const notesPanel = document.getElementById('routeNotesPanel');
+          if (notesPanel) {
+            if (!state.routeHazards.length) {
+              notesPanel.innerHTML = '<div class="text-[11px] text-emerald-700 font-semibold py-1">Is route par koi active hazard report nahi hai.</div>';
+            } else {
+              notesPanel.innerHTML = state.routeHazards.map(h => {
+                const cm = CAT_META[h.category] || CAT_META.khadda;
+                const ver = h.votes >= VERIFY_THRESHOLD;
+                return `<div class="rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 flex items-start justify-between gap-2 text-[11px]">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${cm.emoji} ${escapeHtml(h.landmark)} ${ver ? '<span class="text-emerald-700">✓</span>' : ''}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(h.note || (LEVELS[h.severity].label + ' road hazard'))}</div>
+                  </div>
+                  <span class="shrink-0 font-bold tabular text-slate-600">${h.votes}v</span>
+                </div>`;
+              }).join('');
+            }
+          }
+          txt.textContent = state.routeHazards.length
+            ? `⚠️ ${state.routeHazards.length} khadde route par (${verCount} verified ✓)`
+            : '✅ Route clear — koi verified khadda nahi';
+        }
+      }
+
+      async function findOpenSourceRoute(autoSpeak) {
+        const fromQ = document.getElementById('fromInput').value.trim();
+        const toQ = document.getElementById('toInput').value.trim();
+        if (!fromQ || !toQ) return;
+
+        document.getElementById('statusSubtitle').textContent = 'Finding route via OSRM...';
+        const p1 = await geocodePlace(fromQ);
+        const p2 = await geocodePlace(toQ);
+
+        if (!p1 || !p2) {
+          showBanner('Location Not Found', 'Koi Karachi area naam try karein (e.g. Nursery, Karsaz, Expo, Landhi)', '#f59e0b');
+          document.getElementById('statusSubtitle').textContent = 'OpenStreetMap + OSRM';
+          return;
+        }
+
+        let gotOsrm = false;
+        try {
+          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=full&geometries=geojson`;
+          const res = await fetch(osrmUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.routes && data.routes.length) {
+              const r = data.routes[0];
+              state.routeCoords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+              state.routeDistanceKm = r.distance / 1000;
+              state.routeEtaMin = Math.max(1, Math.round(r.duration / 60));
+              gotOsrm = true;
+            }
+          }
+        } catch (e) {}
+
+        if (!gotOsrm) {
+          // Graceful realistic curve fallback when offline/preview blocks external routing
+          state.routeCoords = [
+            [p1.lat, p1.lng],
+            [24.8794, 67.0865],
+            [24.8925, 67.0912],
+            [24.9018, 67.0836],
+            [p2.lat, p2.lng]
+          ];
+          const approxM = haversineM(p1.lat, p1.lng, p2.lat, p2.lng) * 1.28;
+          state.routeDistanceKm = approxM / 1000;
+          state.routeEtaMin = Math.max(2, Math.round(state.routeDistanceKm * 3.1));
+        }
+
+        computeRouteHazards();
+        renderMap();
+        updateUI();
+        if (map && state.routeCoords.length >= 2) {
+          map.fitBounds(state.routeCoords, { padding: [36, 36] });
+        }
+        document.getElementById('statusSubtitle').textContent = gotOsrm
+          ? `OSRM Live Route • ${p1.name} → ${p2.name}`
+          : `Route Preview • ${p1.name} → ${p2.name}`;
+
+        if (autoSpeak) speakRouteBriefing();
+      }
+
+      // ---------- RIDE & PROXIMITY ALERTS ----------
+      function updateDuration() {
+        if (!state.startTime) {
+          document.getElementById('kpiDuration').textContent = state.routeEtaMin ? `${state.routeEtaMin} min` : '00:00';
+          return;
+        }
+        const sec = Math.floor((Date.now() - state.startTime) / 1000);
+        document.getElementById('kpiDuration').textContent =
+          `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function checkProximity(lat, lng) {
+        const active = state.hazards.filter(isActiveHazard);
+        for (const h of active) {
+          const dist = haversineM(lat, lng, h.lat, h.lng);
+          if (dist > 400) { state.warnedIds.delete(h.id); continue; }
+          if (state.warnedIds.has(h.id)) continue;
+          if (dist <= 160 && dist > 25) {
+            state.warnedIds.add(h.id);
+            announceHazard(h, dist);
+            break;
+          }
+        }
+      }
+
+      async function toggleRide() {
+        if (state.riding) {
+          state.riding = false;
+          clearInterval(state.durationTimer);
+          state.startTime = null;
+          if (state.motionHandler) { window.removeEventListener('devicemotion', state.motionHandler); state.motionHandler = null; }
+          if (state.watchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+          updateDuration();
+          updateUI();
+          return;
+        }
+
+        getAudioCtx();
+        state.riding = true;
+        state.warnedIds.clear();
+        state.startTime = Date.now();
+        clearInterval(state.durationTimer);
+        state.durationTimer = setInterval(updateDuration, 1000);
+        speakRouteBriefing();
+
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
+        }
+        if (typeof DeviceMotionEvent !== 'undefined') {
+          let base = 9.8;
+          state.motionHandler = (ev) => {
+            const acc = ev.accelerationIncludingGravity || ev.acceleration;
+            if (!acc || acc.x === null) return;
+            const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+            base = base * 0.92 + mag * 0.08;
+            const jolt = Math.abs(mag - base);
+            const peak = jolt + 9.8;
+            const now = Date.now();
+            if (jolt > state.sensitivity && (!state.speedFilter || state.speedKmh >= 10) && now - state.lastTriggerAt >= COOLDOWN_MS) {
+              state.lastTriggerAt = now;
+              const sev = peak >= 26 ? 'severe' : peak >= 17 ? 'major' : 'minor';
+              const lat = state.lastGps ? state.lastGps.lat : 24.889 + (Math.random() - 0.5) * 0.01;
+              const lng = state.lastGps ? state.lastGps.lng : 67.088 + (Math.random() - 0.5) * 0.01;
+              const id = 'hz_' + now;
+              state.hazards.push({
+                id, severity: sev, lat, lng,
+                landmark: state.lastGps ? 'Live GPS Spot' : 'Auto-Detected Bump',
+                votes: 1, fixedVotes: 0, voted: true, fixedVoted: false,
+                tx: shortHash(id + lat), gForce: peak / 9.81, category: 'khadda', note: '', createdAt: now, downVotes: 0,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              });
+              persistData();
+              pushToLive(state.hazards[state.hazards.length - 1]);
+              computeRouteHazards();
+              renderMap();
+              updateUI();
+              announceHazard(state.hazards[state.hazards.length - 1], 0);
+            }
+          };
+          window.addEventListener('devicemotion', state.motionHandler);
+        }
+
+        if ('geolocation' in navigator) {
+          state.watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+              state.lastGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+              state.speedKmh = pos.coords.speed && pos.coords.speed > 0 ? pos.coords.speed * 3.6 : 0;
+              checkProximity(pos.coords.latitude, pos.coords.longitude);
+              renderMap();
+            },
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 2000 }
+          );
+        }
+        updateUI();
+      }
+
+      // ---------- UI & BILL ----------
+      function getBillTotals() {
+        const list = state.routeHazards.length ? state.routeHazards : state.hazards.filter(isActiveHazard);
+        const counts = { minor: 0, major: 0, severe: 0 };
+        list.forEach(h => { counts[h.severity]++; });
+        const minorTot = counts.minor * 50;
+        const majorTot = counts.major * 200;
+        const severeTot = counts.severe * 500;
+        const hasSurcharge = counts.severe >= 1 || counts.major >= 3;
+        return { counts, minorTot, majorTot, severeTot, hasSurcharge, grand: minorTot + majorTot + severeTot + (hasSurcharge ? SURCHARGE : 0) };
+      }
+
+      function updateUI() {
+        const t = getBillTotals();
+        const verCount = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
+        document.getElementById('kpiDistance').textContent = state.routeDistanceKm.toFixed(1);
+        document.getElementById('kpiHazards').textContent = state.routeHazards.length;
+        document.getElementById('kpiVerifiedSub').textContent = `(${verCount}✓)`;
+        document.getElementById('liveBillEl').textContent = t.grand.toLocaleString('en-PK');
+        if (!state.startTime) updateDuration();
+
+        const sb = document.getElementById('startRideBtn');
+        const sl = document.getElementById('startRideLabel');
+        const si = document.getElementById('startRideIcon');
+        if (state.riding) {
+          sb.className = 'col-span-8 h-12 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition';
+          sl.textContent = 'Stop Ride';
+          si.setAttribute('data-lucide', 'square');
+        } else {
+          sb.className = 'col-span-8 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition';
+          sl.textContent = 'Start Ride + Briefing';
+          si.setAttribute('data-lucide', 'play');
+        }
+
+        document.getElementById('billMetaText').textContent = `Invoice ID: ${state.invoiceId} • ${state.routeDistanceKm.toFixed(1)} km`;
+        document.getElementById('bMinorCnt').textContent = t.counts.minor;
+        document.getElementById('bMinorTot').textContent = `Rs. ${t.minorTot.toLocaleString('en-PK')}`;
+        document.getElementById('bMajorCnt').textContent = t.counts.major;
+        document.getElementById('bMajorTot').textContent = `Rs. ${t.majorTot.toLocaleString('en-PK')}`;
+        document.getElementById('bSevereCnt').textContent = t.counts.severe;
+        document.getElementById('bSevereTot').textContent = `Rs. ${t.severeTot.toLocaleString('en-PK')}`;
+        document.getElementById('bSurchargeRow').classList.toggle('hidden', !t.hasSurcharge);
+        document.getElementById('bGrandTot').textContent = t.grand.toLocaleString('en-PK');
+
+        const gm = document.getElementById('gmapsLink');
+        if (state.routeCoords.length >= 2) {
+          const a = state.routeCoords[0], b = state.routeCoords[state.routeCoords.length - 1];
+          gm.href = `https://www.google.com/maps/dir/?api=1&origin=${a[0]},${a[1]}&destination=${b[0]},${b[1]}`;
+        }
+
+        document.getElementById('voiceStyleBtn').textContent = state.voiceStyle === 'safety' ? 'Serious Urdu' : '🎭 Funny Mode';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderVoiceCards() {
+        const wrap = document.getElementById('voiceCardsWrap');
+        wrap.innerHTML = ['minor', 'major', 'severe'].map(sev => {
+          const m = LEVELS[sev];
+          const fname = state.customAudioNames[sev];
+          return `
+            <div class="rounded-2xl border border-slate-200 p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-xs font-extrabold text-slate-900">
+                  <span class="sg-pin ${m.pinClass}" style="width:22px;height:22px;font-size:11px;">!</span>
+                  ${m.label} Alert
+                </span>
+                <button data-vtest="${sev}" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Test Voice</button>
+              </div>
+              <label class="cursor-pointer text-center py-1.5 px-2.5 rounded-xl border border-dashed border-slate-400 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 truncate">
+                <input data-vfile="${sev}" type="file" accept="audio/*" class="hidden" />
+                ${fname ? `✅ ${escapeHtml(fname)}` : 'Upload Custom MP3 / WAV'}
+              </label>
+            </div>
+          `;
+        }).join('');
+        wrap.querySelectorAll('[data-vtest]').forEach(b => b.addEventListener('click', () => {
+          getAudioCtx();
+          const sev = b.dataset.vtest;
+          announceHazard({ severity: sev, landmark: 'Karsaz Pull', votes: 5 }, 100);
+        }));
+        wrap.querySelectorAll('[data-vfile]').forEach(inp => inp.addEventListener('change', () => {
+          const sev = inp.dataset.vfile;
+          const file = inp.files && inp.files[0];
+          if (!file) return;
+          if (state.customAudioUrls[sev]) URL.revokeObjectURL(state.customAudioUrls[sev]);
+          state.customAudioUrls[sev] = URL.createObjectURL(file);
+          state.customAudioNames[sev] = file.name;
+          renderVoiceCards();
+        }));
+      }
+
+      function billMsg(m) {
+        const el = document.getElementById('billToast');
+        el.textContent = m;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function exportPng() {
+        const t = getBillTotals();
+        const c = document.getElementById('exportCanvas');
+        const ctx = c.getContext('2d');
+        const W = c.width, H = c.height;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, W, 18);
+        ctx.font = '900 42px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('KHADDA MAP', W / 2, 110);
+        ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif';
+        ctx.fillText(`Verified Road Hazard Bill • ${state.invoiceId}`, W / 2, 148);
+        ctx.fillStyle = '#0f172a'; ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText(`${document.getElementById('fromInput').value} → ${document.getElementById('toInput').value}`, W / 2, 192);
+
+        const rows = [
+          [`Minor (${t.counts.minor} × Rs. 50)`, `Rs. ${t.minorTot.toLocaleString('en-PK')}`, '#111827'],
+          [`Major (${t.counts.major} × Rs. 200)`, `Rs. ${t.majorTot.toLocaleString('en-PK')}`, '#111827'],
+          [`Severe (${t.counts.severe} × Rs. 500)`, `Rs. ${t.severeTot.toLocaleString('en-PK')}`, '#111827']
+        ];
+        if (t.hasSurcharge) rows.push(['Bad Road Surcharge', 'Rs. 300', '#dc2626']);
+        let y = 278;
+        rows.forEach(([l, r, col]) => {
+          ctx.fillStyle = col; ctx.font = '600 26px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(l, 70, y);
+          ctx.font = '800 26px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(r, W - 70, y);
+          y += 66;
+        });
+        ctx.fillStyle = '#111827'; ctx.fillRect(70, y + 36, W - 140, 120);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '700 20px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('TOTAL CLAIM', 100, y + 104);
+        ctx.fillStyle = '#fde047'; ctx.font = '900 46px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`Rs. ${t.grand.toLocaleString('en-PK')}`, W - 100, y + 110);
+        ctx.fillStyle = '#64748b'; ctx.font = '600 18px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Community-verified via OpenStreetMap + OSRM • #SaeenGormint', W / 2, H - 60);
+        const a = document.createElement('a');
+        a.download = `khadda-map-${state.invoiceId.toLowerCase()}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        billMsg('PNG Bill downloaded!');
+      }
+
+      function copyShareReport() {
+        const t = getBillTotals();
+        const ver = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
+        const txt = [
+          `Khadda Map — Verified Route Report (${state.invoiceId})`,
+          `Route: ${document.getElementById('fromInput').value} → ${document.getElementById('toInput').value} (${state.routeDistanceKm.toFixed(1)} km)`,
+          `Hazards on Route: ${state.routeHazards.length} (${ver} Community Verified ✓)`,
+          `Estimated Claim: Rs. ${t.grand.toLocaleString('en-PK')}`,
+          `#SaeenGormint #SindhRoads`
+        ].join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => billMsg('Report copied!')).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); billMsg('Report copied!'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
+
+      // ---------- BINDINGS ----------
+      const bindModal = (openId, closeId, modalId) => {
+        const m = document.getElementById(modalId);
+        document.getElementById(openId).addEventListener('click', () => { m.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); });
+        document.getElementById(closeId).addEventListener('click', () => m.classList.add('hidden'));
+        m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
+      };
+      bindModal('openVoiceBtn', 'closeVoiceBtn', 'voiceModal');
+      bindModal('openBillBtn', 'closeBillBtn', 'billModal');
+      bindModal('openInstallBtn', 'closeInstallBtn', 'installModal');
+      document.getElementById('okInstallBtn').addEventListener('click', () => document.getElementById('installModal').classList.add('hidden'));
+      document.getElementById('closeReportBtn').addEventListener('click', () => document.getElementById('reportModal').classList.add('hidden'));
+
+      document.getElementById('findRouteBtn').addEventListener('click', () => { getAudioCtx(); findOpenSourceRoute(true); });
+      document.getElementById('speakBriefingBtn').addEventListener('click', () => { getAudioCtx(); speakRouteBriefing(); });
+      document.getElementById('startRideBtn').addEventListener('click', toggleRide);
+      document.getElementById('centerBtn').addEventListener('click', () => {
+        if (!map) return;
+        if (state.routeCoords.length >= 2) map.fitBounds(state.routeCoords, { padding: [36, 36] });
+        else map.setView([24.890, 67.088], 13);
       });
-    })
-    .catch(function(){ $('routeInfo').textContent='Internet ka masla hai, route nahi ban saka.'; });
-}
+      document.getElementById('simAlertBtn').addEventListener('click', () => {
+        getAudioCtx();
+        const target = state.routeHazards.find(h => h.votes >= VERIFY_THRESHOLD) || state.hazards[1] || state.hazards[0];
+        if (target) {
+          announceHazard(target, 100);
+          if (map) map.panTo([target.lat, target.lng], { animate: true });
+        }
+      });
 
-// --- Live sync (Supabase) — keys milte hi on ho jayega, warna phone par hi chalega ---
-var SG_CONFIG={SUPABASE_URL:'https://prmlhnbaxzarhfarlgkc.supabase.co',SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWxobmJheHphcmhmYXJsZ2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjMyMzQsImV4cCI6MjExNDEzOTIzNH0.nf4w1e0I0x4Rq2v7tM5iZ3mH9Q5f0vF7mJxYJ7q5VJE'};
-function liveOn(){ return !!(SG_CONFIG.SUPABASE_URL && SG_CONFIG.SUPABASE_ANON_KEY); }
-function deviceHash(){
-  var h=localStorage.getItem('deviceHash');
-  if(!h){ h='dev-'+Math.random().toString(36).slice(2,10); localStorage.setItem('deviceHash',h); }
-  return h;
-}
-function syncFromLive(){
-  if(!liveOn()) return;
-  fetch(SG_CONFIG.SUPABASE_URL+'/rest/v1/hazards?select=*&status=neq.resolved&limit=500',{
-    headers:{apikey:SG_CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+SG_CONFIG.SUPABASE_ANON_KEY}
-  }).then(function(r){return r.json();}).then(function(rows){
-    if(!Array.isArray(rows)) return;
-    var catMap={khadda:'khadda',gutter:'gutter',water:'paani',construction:'khudai'};
-    var sevMap={minor:14,major:20,severe:30};
-    khadday=rows.map(function(row){
-      return {time:new Date(row.created_at).getTime(),peak:sevMap[row.severity]||20,
-        line:'Live report',lat:row.lat,lng:row.lng,place:row.landmark||'',
-        votes:row.votes||1,down:0,fixed:row.fixed_votes||0,type:catMap[row.category]||'khadda',liveId:row.id};
-    });
-    save(); render(); drawPins();
-    $('status').textContent='LIVE mode: '+khadday.length+' khadday sab logon ke map se aye hain.';
-  }).catch(function(){});
-}
-function pushToLive(k){
-  if(!liveOn()) return;
-  var catMap={khadda:'khadda',gutter:'gutter',paani:'water',khudai:'construction'};
-  fetch(SG_CONFIG.SUPABASE_URL+'/rest/v1/hazards',{
-    method:'POST',
-    headers:{apikey:SG_CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+SG_CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-    body:JSON.stringify({city:'Karachi',category:catMap[k.type||'khadda']||'khadda',
-      severity:k.peak>=26?'severe':(k.peak>=17?'major':'minor'),
-      landmark:k.place||'Naam nahi diya',lat:k.lat,lng:k.lng,votes:1})
-  }).catch(function(){});
-}
-sensLabel(); render(); initMap(); syncFromLive();
-setTimeout(function(){ if(map) map.invalidateSize(); },600);
-if(window.speechSynthesis) speechSynthesis.getVoices();
+      document.querySelectorAll('.report-btn').forEach(b => b.addEventListener('click', () => {
+        state.pendingReportSev = b.dataset.report;
+        document.getElementById('reportSevBadge').textContent = LEVELS[state.pendingReportSev].label;
+        document.getElementById('reportLandmarkInput').value = '';
+        document.getElementById('reportModal').classList.remove('hidden');
+      }));
 
-var bannerTimer=null;
-function showBanner(t){
-  var b=$('memeLine'); b.textContent=t; b.style.display='block';
-  clearTimeout(bannerTimer);
-  bannerTimer=setTimeout(function(){ b.style.display='none'; },6000);
-}
+      document.getElementById('confirmReportBtn').addEventListener('click', () => {
+        getAudioCtx();
+        const lm = (document.getElementById('reportLandmarkInput').value || '').trim() || 'Karachi Road Spot';
+        const cat = (document.getElementById('reportCategorySelect') && document.getElementById('reportCategorySelect').value) || 'khadda';
+        const city = (document.getElementById('reportCitySelect') && document.getElementById('reportCitySelect').value) || 'Karachi';
+        const note = (document.getElementById('reportNoteInput') && document.getElementById('reportNoteInput').value.trim()) || '';
+        const sev = state.pendingReportSev;
+        const center = state.pendingCoords || state.lastGps || (map ? map.getCenter() : { lat: 24.888, lng: 67.089 });
+        state.pendingCoords = null;
+        const id = 'hz_' + Date.now();
+        const h = {
+          id, severity: sev,
+          lat: center.lat, lng: center.lng,
+          city, category: cat, note, landmark: lm, votes: 1, fixedVotes: 0, voted: true, fixedVoted: false,
+          tx: shortHash(id + lm), gForce: sev === 'severe' ? 3.5 : sev === 'major' ? 2.4 : 1.5, createdAt: Date.now(), downVotes: 0,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        state.hazards.push(h);
+        persistData();
+        pushToLive(h);
+        computeRouteHazards();
+        renderMap();
+        updateUI();
+        document.getElementById('reportModal').classList.add('hidden');
+        showBanner('New Hazard Reported', `${lm} (1/5 votes — 4 aur approvals par Verified ✓)`, LEVELS[sev].dotColor);
+        speakText(`${lm} par ${LEVELS[sev].ur} khadda mark kar diya gaya hai.`, sev);
+      });
 
-function goMyLocation(){
-  if(curPos && map){ map.setView([curPos.lat,curPos.lng],16); }
-  else if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(function(p){
-      curPos={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};
-      drawPins(); if(map) map.setView([curPos.lat,curPos.lng],16);
-    },function(){ alert('Location nahi mili. GPS on karo.'); });
-  }
-}
-</script>
+      document.getElementById('muteBtn').addEventListener('click', () => {
+        state.muted = !state.muted;
+        document.getElementById('muteIcon').setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('voiceStyleBtn').addEventListener('click', () => {
+        state.voiceStyle = state.voiceStyle === 'safety' ? 'meme' : 'safety';
+        persistData();
+        updateUI();
+      });
+
+      const sensSlider = document.getElementById('sensSlider');
+      sensSlider.value = String(state.sensitivity);
+      document.getElementById('sensText').textContent = sensLabel(state.sensitivity);
+      sensSlider.addEventListener('input', () => {
+        state.sensitivity = Number(sensSlider.value);
+        document.getElementById('sensText').textContent = sensLabel(state.sensitivity);
+        persistData();
+      });
+      const spChk = document.getElementById('speedFilterChk');
+      spChk.checked = state.speedFilter;
+      spChk.addEventListener('change', () => { state.speedFilter = spChk.checked; persistData(); });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', exportPng);
+      document.getElementById('copyTextBtn').addEventListener('click', copyShareReport);
+      document.getElementById('resetHazardsBtn').addEventListener('click', () => {
+        state.hazards = JSON.parse(JSON.stringify(DEFAULT_HAZARDS));
+        state.warnedIds.clear();
+        persistData();
+        computeRouteHazards();
+        renderMap();
+        updateUI();
+        billMsg('Demo hazards reset!');
+      });
+
+      document.getElementById('markFab').addEventListener('click', () => {
+        state.pendingReportSev = 'major';
+        document.getElementById('reportSevBadge').textContent = LEVELS.major.label;
+        document.getElementById('reportModal').classList.remove('hidden');
+      });
+      document.getElementById('locFab').addEventListener('click', () => {
+        if (state.lastGps && map) { map.setView([state.lastGps.lat, state.lastGps.lng], 16); return; }
+        if ('geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition((pos) => {
+            state.lastGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            renderMap();
+            if (map) map.setView([state.lastGps.lat, state.lastGps.lng], 16);
+          }, () => alert('Location nahi mili. GPS on karo.'));
+        }
+      });
+
+      // PWA Install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredPrompt = e;
+        document.getElementById('nativeInstallWrap').classList.remove('hidden');
+      });
+      document.getElementById('nativeInstallBtn').addEventListener('click', async () => {
+        if (!state.deferredPrompt) return;
+        state.deferredPrompt.prompt();
+        try { await state.deferredPrompt.userChoice; } catch (e) {}
+        state.deferredPrompt = null;
+        document.getElementById('nativeInstallWrap').classList.add('hidden');
+        document.getElementById('installModal').classList.add('hidden');
+      });
+
+      // Init
+      // Live sync (Supabase) — keys wired, sab ke map par live hazards
+      const SG_CONFIG = { SUPABASE_URL: 'https://prmlhnbaxzarhfarlgkc.supabase.co', SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWxobmJheHphcmhmYXJsZ2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjMyMzQsImV4cCI6MjExNDEzOTIzNH0.nf4w1e0I0x4Rq2v7tM5iZ3mH9Q5f0vF7mJxYJ7q5VJE' };
+      const liveDbEnabled = Boolean(SG_CONFIG.SUPABASE_URL && SG_CONFIG.SUPABASE_ANON_KEY);
+      function pushToLive(h) {
+        if (!liveDbEnabled || !h.lat || !h.lng) return;
+        fetch(SG_CONFIG.SUPABASE_URL + '/rest/v1/hazards', {
+          method: 'POST',
+          headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SG_CONFIG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ city: h.city || 'Karachi', category: h.category || 'khadda', severity: h.severity || 'major',
+            landmark: h.landmark || 'Naam nahi diya', note: h.note || '', lat: h.lat, lng: h.lng, votes: 1 })
+        }).catch(() => {});
+      }
+      function castLiveVote(h, type) {
+        if (!liveDbEnabled || !h.liveId) return;
+        fetch(SG_CONFIG.SUPABASE_URL + '/rest/v1/rpc/cast_hazard_vote', {
+          method: 'POST',
+          headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SG_CONFIG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_hazard_id: h.liveId, p_device_hash: getDeviceHash(), p_vote_type: type })
+        }).catch(() => {});
+      }
+      async function syncFromSupabase() {
+        if (!liveDbEnabled) return;
+        try {
+          const r = await fetch(`${SG_CONFIG.SUPABASE_URL}/rest/v1/hazards?select=*&status=neq.resolved&limit=500`, {
+            headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${SG_CONFIG.SUPABASE_ANON_KEY}` }
+          });
+          if (!r.ok) return;
+          const rows = await r.json();
+          if (Array.isArray(rows) && rows.length) {
+            state.hazards = rows.map(row => ({
+              id: row.id, liveId: row.id, city: row.city || 'Karachi', category: row.category || 'khadda',
+              severity: row.severity || 'major', landmark: row.landmark, note: row.note || '',
+              lat: row.lat, lng: row.lng, votes: row.votes || 1, fixedVotes: row.fixed_votes || 0, downVotes: 0,
+              tx: String(row.tx_hash || '').slice(0, 8), gForce: row.g_force || 2.0,
+              createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+              voted: false, fixedVoted: false, time: 'Live'
+            }));
+            computeRouteHazards();
+            renderMap();
+            updateUI();
+            document.getElementById('statusSubtitle').textContent = 'LIVE • ' + state.hazards.length + ' khadday sab logon ke map se';
+          }
+        } catch (e) {}
+      }
+
+      const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+      if (toggleNotesBtn) {
+        toggleNotesBtn.addEventListener('click', () => {
+          const p = document.getElementById('routeNotesPanel');
+          if (p) p.classList.toggle('hidden');
+        });
+      }
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+      initMap();
+      setTimeout(() => { if (map) map.invalidateSize(); }, 600);
+      if (liveDbEnabled) syncFromSupabase();
+      renderVoiceCards();
+      findOpenSourceRoute(false);
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
 </body>
 </html>
