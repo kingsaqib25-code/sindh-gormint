@@ -1,19 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#111827" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Khadda Map" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-    <title>Khadda Map — Verified Road Hazard Map</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#1a73e8" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Khadda Map" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Khadda Map</title>
+<style>
 /* required styles */
 
 .leaflet-pane,
@@ -678,7 +675,371 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 
 </style>
-  <script>
+<style>
+:root{
+  --blue:#1a73e8; --blue-dark:#1557b0; --bg:#ffffff; --surface:#ffffff; --surface2:#f1f3f4;
+  --text:#202124; --muted:#5f6368; --border:#dadce0; --shadow:0 1px 6px rgba(60,64,67,.28);
+  --shadow-lg:0 4px 20px rgba(60,64,67,.32); --green:#188038; --red:#d93025; --amber:#f9ab00;
+  --chip-bg:#ffffff; --sheet-bg:#ffffff;
+}
+html[data-theme="dark"]{
+  --bg:#202124; --surface:#2d2e30; --surface2:#3c4043; --text:#e8eaed; --muted:#9aa0a6;
+  --border:#5f6368; --shadow:0 1px 6px rgba(0,0,0,.6); --shadow-lg:0 4px 20px rgba(0,0,0,.7);
+  --chip-bg:#2d2e30; --sheet-bg:#2d2e30;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+#map{position:fixed;inset:0;z-index:0;background:#e8eaed}
+html[data-theme="dark"] #map{background:#202124}
+.leaflet-container{font-family:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+
+/* ---------- Top search (Google style) ---------- */
+#topBar{position:fixed;top:10px;left:10px;right:10px;z-index:1000;max-width:560px;margin:0 auto}
+#searchBox{display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:28px;box-shadow:var(--shadow);padding:6px 8px 6px 6px;height:52px}
+#menuBtn{width:42px;height:42px;border-radius:50%;font-size:20px;color:var(--muted);flex:none;display:flex;align-items:center;justify-content:center}
+#menuBtn:active{background:var(--surface2)}
+#searchInput{flex:1;border:none;outline:none;font-size:16px;background:transparent;color:var(--text);min-width:0}
+#searchInput::placeholder{color:var(--muted)}
+.search-icon-btn{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
+.search-icon-btn:active{background:var(--surface2)}
+#dirBtn{color:var(--blue);font-size:20px}
+#suggestBox{margin-top:8px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden;max-height:60vh;overflow-y:auto}
+.suggest-item{display:flex;align-items:center;gap:14px;padding:12px 16px;width:100%;text-align:left;border-bottom:1px solid var(--border)}
+.suggest-item:last-child{border-bottom:none}
+.suggest-item:active{background:var(--surface2)}
+.suggest-ico{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.suggest-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest-head{padding:10px 16px 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ---------- Category chips ---------- */
+#chips{position:fixed;top:72px;left:0;right:0;z-index:999;display:flex;gap:8px;padding:4px 12px;overflow-x:auto;scrollbar-width:none;max-width:760px;margin:0 auto}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;background:var(--chip-bg);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:500;box-shadow:0 1px 3px rgba(60,64,67,.2)}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ---------- FABs ---------- */
+#fabStack{position:fixed;right:14px;bottom:110px;z-index:1000;display:flex;flex-direction:column;gap:12px;align-items:center}
+.fab{width:48px;height:48px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+.fab:active{background:var(--surface2)}
+#layersFab{border-radius:12px;font-size:18px}
+#locFab{color:var(--blue)}
+#compassFab{font-size:15px;font-weight:700;color:var(--red)}
+#reportFab{position:fixed;right:14px;bottom:36px;z-index:1001;height:56px;padding:0 20px;border-radius:28px;background:var(--red);color:#fff;font-size:15px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px}
+
+/* ---------- Bottom sheet ---------- */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1002;background:var(--sheet-bg);border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);max-height:72vh;display:flex;flex-direction:column;transform:translateY(calc(100% - 0px));transition:transform .28s ease;max-width:640px;margin:0 auto}
+#sheet.open{transform:translateY(0)}
+#sheetHandle{padding:10px 0 4px;display:flex;justify-content:center;flex:none;touch-action:none}
+#sheetHandle span{width:40px;height:4px;border-radius:2px;background:var(--border)}
+#sheetBody{overflow-y:auto;padding:4px 18px 22px}
+.sheet-title{font-size:20px;font-weight:500;margin:4px 0 2px}
+.sheet-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.action-row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.btn-primary{background:var(--blue);color:#fff;border-radius:24px;padding:11px 22px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:active{background:var(--blue-dark)}
+.btn-ghost{border:1px solid var(--border);color:var(--blue);border-radius:24px;padding:11px 18px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;background:var(--surface)}
+.btn-ghost:active{background:var(--surface2)}
+.place-row{display:flex;align-items:center;gap:14px;padding:12px 2px;width:100%;text-align:left;border-bottom:1px solid var(--border)}
+.place-row:last-child{border-bottom:none}
+.place-ico{width:40px;height:40px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+html[data-theme="dark"] .place-ico{background:#3c4043}
+.place-name{font-size:15px;font-weight:500}
+.place-sub{font-size:12px;color:var(--muted)}
+.place-dist{margin-left:auto;font-size:13px;color:var(--muted);flex:none;text-align:right}
+
+/* ---------- Directions panel ---------- */
+#dirPanel{position:fixed;top:0;left:0;right:0;z-index:1003;background:var(--surface);box-shadow:var(--shadow-lg);padding:12px 14px 10px;max-width:640px;margin:0 auto;border-radius:0 0 18px 18px}
+.dir-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#dirBack{width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--muted);flex:none}
+.mode-tabs{display:flex;gap:6px;flex:1}
+.mode-tab{flex:1;padding:9px 4px;border-radius:20px;font-size:14px;font-weight:600;color:var(--muted);background:var(--surface2)}
+.mode-tab.active{background:#e8f0fe;color:var(--blue)}
+html[data-theme="dark"] .mode-tab.active{background:#1a3a5f;color:#8ab4f8}
+.dir-fields{display:flex;gap:10px;align-items:stretch}
+.dir-dots{display:flex;flex-direction:column;align-items:center;padding:14px 0}
+.dot-from{width:10px;height:10px;border-radius:50%;border:3px solid var(--muted)}
+.dot-line{width:2px;flex:1;background:var(--border);margin:3px 0}
+.dot-to{width:12px;height:12px;border-radius:2px;background:var(--red)}
+.dir-inputs{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dir-field{display:flex;align-items:center;gap:4px;background:var(--surface2);border-radius:10px;padding:0 6px 0 12px;height:46px}
+.dir-field input{flex:1;border:none;outline:none;background:transparent;font-size:15px;color:var(--text);min-width:0}
+.dir-field .mini{width:34px;height:34px;border-radius:50%;font-size:15px;flex:none;display:flex;align-items:center;justify-content:center}
+#swapBtn{align-self:center;width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--muted);flex:none}
+#dirSuggest{margin-top:8px;max-height:44vh;overflow-y:auto;border-radius:12px}
+#routeCards{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.route-card{text-align:left;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--surface);width:100%}
+.route-card.selected{border-color:var(--blue);background:#e8f0fe}
+html[data-theme="dark"] .route-card.selected{background:#1a3a5f}
+.route-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.route-time{font-size:19px;font-weight:700;color:var(--green)}
+.route-km{font-size:14px;color:var(--muted)}
+.clean-badge{font-size:11px;font-weight:700;color:#fff;background:var(--green);border-radius:10px;padding:3px 9px}
+.route-haz{font-size:13px;margin-top:4px;color:#b45309;font-weight:600}
+.route-haz.clear{color:var(--green)}
+#dirActions{display:flex;gap:10px;margin-top:12px}
+#startNavBtn{flex:1;justify-content:center;font-size:16px;padding:14px}
+#briefBtn{flex:none}
+
+/* ---------- Navigation ---------- */
+#navBar{position:fixed;top:0;left:0;right:0;z-index:1004;background:var(--green);color:#fff;padding:16px 18px 14px;box-shadow:var(--shadow-lg);max-width:640px;margin:0 auto;border-radius:0 0 18px 18px}
+#navArrow{font-size:38px;line-height:1}
+#navStepText{font-size:21px;font-weight:600;margin-top:2px}
+#navStepDist{font-size:14px;opacity:.92}
+#navNext{font-size:13px;opacity:.85;margin-top:6px}
+#navBottom{position:fixed;left:0;right:0;bottom:0;z-index:1004;background:var(--sheet-bg);border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);padding:14px 18px 20px;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+#navRemain{font-size:19px;font-weight:700;color:var(--green)}
+#navRemainSub{font-size:13px;color:var(--muted)}
+#exitNavBtn{margin-left:auto;background:var(--red);color:#fff;border-radius:24px;padding:12px 24px;font-size:15px;font-weight:600}
+#stepsList{max-height:38vh;overflow-y:auto;margin-top:8px}
+.step-row{display:flex;gap:12px;padding:10px 2px;border-bottom:1px solid var(--border);font-size:14px;align-items:flex-start}
+.step-row.done{opacity:.45}
+.step-row.current{background:#e8f0fe;border-radius:10px;padding-left:8px}
+html[data-theme="dark"] .step-row.current{background:#1a3a5f}
+.step-arrow{font-size:18px;flex:none;width:26px;text-align:center}
+.step-dist{margin-left:auto;color:var(--muted);font-size:12px;flex:none}
+
+/* ---------- Side menu ---------- */
+#menuScrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1005}
+#sideMenu{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:85vw;background:var(--surface);z-index:1006;box-shadow:var(--shadow-lg);overflow-y:auto;transform:translateX(-105%);transition:transform .26s ease}
+#sideMenu.open{transform:translateX(0)}
+.menu-head{padding:22px 20px 14px;border-bottom:1px solid var(--border)}
+.menu-logo{font-size:22px;font-weight:700}
+.menu-logo b{color:var(--blue)}
+.menu-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.menu-item{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px 20px;font-size:15px}
+.menu-item:active{background:var(--surface2)}
+.menu-item .mi{font-size:19px;width:26px;text-align:center}
+.menu-sec{padding:14px 20px 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.seg{display:flex;gap:6px;padding:8px 20px}
+.seg button{flex:1;padding:9px 4px;border-radius:18px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.active{background:var(--blue);color:#fff}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.menu-note{padding:4px 20px 14px;font-size:12px;color:var(--muted)}
+
+/* ---------- Layers popover ---------- */
+#layersPop{position:fixed;right:14px;bottom:228px;z-index:1003;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);padding:14px;width:250px}
+.layers-title{font-size:14px;font-weight:600;margin-bottom:10px}
+.layer-opts{display:flex;gap:8px}
+.layer-opt{flex:1;text-align:center}
+.layer-thumb{height:52px;border-radius:10px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px}
+.layer-opt.active .layer-thumb{border-color:var(--blue)}
+.layer-opt span{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 2px;font-size:14px;font-weight:500}
+.switch{width:46px;height:26px;border-radius:13px;background:var(--border);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.switch.on{background:var(--blue)}
+.switch.on::after{left:23px}
+
+/* ---------- Report modal ---------- */
+.modal-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1010;display:flex;align-items:flex-end;justify-content:center}
+.modal-card{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:20px 20px 26px;max-height:88vh;overflow-y:auto}
+.modal-title{font-size:19px;font-weight:600;margin-bottom:4px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.cat-btn{border:1.5px solid var(--border);border-radius:14px;padding:16px 8px;font-size:15px;font-weight:600;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:6px}
+.cat-btn .ce{font-size:28px}
+.cat-btn.active{border-color:var(--red);background:#fce8e6}
+html[data-theme="dark"] .cat-btn.active{background:#4a2320}
+.sev-row{display:flex;gap:8px;margin:10px 0}
+.sev-btn{flex:1;padding:10px 4px;border-radius:20px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--muted)}
+.sev-btn.active{background:var(--red);color:#fff}
+.text-in{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;background:var(--surface);color:var(--text);outline:none;margin:6px 0}
+.text-in:focus{border-color:var(--blue)}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:10px}
+
+/* ---------- Banner / toast ---------- */
+#banner{position:fixed;top:122px;left:12px;right:12px;z-index:1007;max-width:520px;margin:0 auto;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+#bannerDot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px}
+#bannerTitle{font-size:14px;font-weight:700}
+#bannerMsg{font-size:13px;color:var(--muted)}
+#gpsChip{position:fixed;left:12px;bottom:36px;z-index:999;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:8px 14px;font-size:12px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center}
+#gpsChip .gdot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+#gpsChip.ok .gdot{background:var(--green)}
+#gpsChip.err .gdot{background:var(--red)}
+
+/* ---------- Map pins ---------- */
+.hz-pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid #fff}
+.hz-pin span{transform:rotate(45deg);font-size:16px}
+.hz-minor{background:#f9ab00}.hz-major{background:#e8710a}.hz-severe{background:#d93025}
+.place-pin{width:32px;height:32px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--blue);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid #fff}
+.place-pin span{transform:rotate(45deg);font-size:15px}
+.my-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25),0 2px 6px rgba(0,0,0,.4)}
+.dest-pin{font-size:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.leaflet-popup-content-wrapper{border-radius:14px;background:var(--surface);color:var(--text)}
+.leaflet-popup-tip{background:var(--surface)}
+.hz-pop{font-size:13px;min-width:210px}
+.hz-pop h4{margin:0 0 2px;font-size:15px}
+.hz-pop .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.vote-row{display:flex;gap:6px;margin-top:8px}
+.vote-btn{flex:1;padding:8px 2px;border-radius:16px;font-size:12px;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text)}
+.vote-btn:disabled{opacity:.45}
+.verified-tag{display:inline-block;background:#e6f4ea;color:var(--green);font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}
+html[data-theme="dark"] .verified-tag{background:#1e3a28;color:#81c995}
+@media(min-width:900px){
+  #topBar{left:16px;right:auto;width:420px;margin:0}
+  #chips{left:16px;right:auto;margin:0;max-width:640px}
+  #sheet{left:16px;right:auto;width:420px;margin:0;border-radius:20px;bottom:16px}
+  #dirPanel{left:16px;right:auto;width:430px;margin:0;border-radius:18px;top:12px}
+  #navBar{left:16px;right:auto;width:430px;margin:0;border-radius:18px;top:12px}
+  #navBottom{left:16px;right:auto;width:430px;margin:0;border-radius:20px;bottom:16px}
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Search -->
+<div id="topBar">
+  <div id="searchBox">
+    <button id="menuBtn" aria-label="Menu">☰</button>
+    <input id="searchInput" type="text" placeholder="Khadda Map par jagah dhoondho" autocomplete="off" />
+    <button id="clearSearchBtn" class="search-icon-btn hidden" aria-label="Clear">✕</button>
+    <button id="dirBtn" class="search-icon-btn" aria-label="Directions">➤</button>
+  </div>
+  <div id="suggestBox" class="hidden"></div>
+</div>
+
+<!-- Category chips -->
+<div id="chips"></div>
+
+<!-- Banner -->
+<div id="banner" class="hidden"><div id="bannerDot"></div><div><div id="bannerTitle"></div><div id="bannerMsg"></div></div></div>
+
+<!-- FABs -->
+<div id="fabStack">
+  <button id="layersFab" class="fab" aria-label="Layers">🗂️</button>
+  <button id="compassFab" class="fab" aria-label="Compass">N</button>
+  <button id="locFab" class="fab" aria-label="Meri location">◎</button>
+</div>
+<button id="reportFab">＋ Khadda Report</button>
+<div id="gpsChip"><span class="gdot"></span><span id="gpsChipText">GPS dhoondh raha hai…</span></div>
+
+<!-- Layers popover -->
+<div id="layersPop" class="hidden">
+  <div class="layers-title">Map ki qisam</div>
+  <div class="layer-opts">
+    <button class="layer-opt" data-layer="standard"><div class="layer-thumb">🗺️</div><span>Standard</span></button>
+    <button class="layer-opt" data-layer="satellite"><div class="layer-thumb">🛰️</div><span>Satellite</span></button>
+    <button class="layer-opt" data-layer="dark"><div class="layer-thumb">🌙</div><span>Dark</span></button>
+  </div>
+  <div class="toggle-row"><span>🚦 Traffic rang</span><button id="trafficToggle" class="switch on" aria-label="Traffic"></button></div>
+  <div class="toggle-row"><span>🕳️ Khadde dikhao</span><button id="hazardToggle" class="switch on" aria-label="Hazards"></button></div>
+</div>
+
+<!-- Bottom sheet -->
+<div id="sheet">
+  <div id="sheetHandle"><span></span></div>
+  <div id="sheetBody"></div>
+</div>
+
+<!-- Directions panel -->
+<div id="dirPanel" class="hidden">
+  <div class="dir-top">
+    <button id="dirBack" aria-label="Wapas">←</button>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="car">🚗 Car</button>
+      <button class="mode-tab" data-mode="bike">🏍️ Bike</button>
+      <button class="mode-tab" data-mode="walk">🚶 Paidai</button>
+    </div>
+  </div>
+  <div class="dir-fields">
+    <div class="dir-dots"><div class="dot-from"></div><div class="dot-line"></div><div class="dot-to"></div></div>
+    <div class="dir-inputs">
+      <div class="dir-field"><input id="fromInput" type="text" placeholder="Kahan se (From)" autocomplete="off" />
+        <button class="mini" id="fromMyLocBtn" title="Meri location">◎</button>
+        <button class="mini" id="fromPinBtn" title="Map par pin">📍</button></div>
+      <div class="dir-field"><input id="toInput" type="text" placeholder="Kahan tak (To)" autocomplete="off" />
+        <button class="mini" id="toPinBtn" title="Map par pin">📍</button></div>
+    </div>
+    <button id="swapBtn" aria-label="Swap">⇅</button>
+  </div>
+  <div id="dirSuggest" class="hidden"></div>
+  <div id="routeCards"></div>
+  <div id="dirActions" class="hidden">
+    <button id="briefBtn" class="btn-ghost">🔊 Briefing</button>
+    <button id="startNavBtn" class="btn-primary">▶ Start</button>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div id="navBar" class="hidden">
+  <div id="navArrow">⬆️</div>
+  <div id="navStepText">Seedha chalo</div>
+  <div id="navStepDist"></div>
+  <div id="navNext"></div>
+</div>
+<div id="navBottom" class="hidden">
+  <div><div id="navRemain">— min</div><div id="navRemainSub">— km baqi</div></div>
+  <button id="stepsBtn" class="btn-ghost">Steps</button>
+  <button id="exitNavBtn">Exit</button>
+</div>
+
+<!-- Side menu -->
+<div id="menuScrim" class="hidden"></div>
+<aside id="sideMenu">
+  <div class="menu-head">
+    <div class="menu-logo">Khadda <b>Map</b></div>
+    <div class="menu-sub">Google jaisa map + khaddon ki live report</div>
+  </div>
+  <button class="menu-item" id="menuSaved"><span class="mi">⭐</span>Saved jagahen</button>
+  <button class="menu-item" id="menuRecent"><span class="mi">🕐</span>Recent searches</button>
+  <button class="menu-item" id="menuReport"><span class="mi">🕳️</span>Khadda report karo</button>
+  <button class="menu-item" id="menuDirections"><span class="mi">➤</span>Directions</button>
+  <div class="menu-sec">Theme</div>
+  <div class="seg" id="themeSeg">
+    <button data-theme-opt="light">☀️ Light</button>
+    <button data-theme-opt="dark">🌙 Dark</button>
+    <button data-theme-opt="auto">📱 Auto</button>
+  </div>
+  <div class="menu-sec">Map ki qisam</div>
+  <div class="seg" id="layerSeg">
+    <button data-layer-opt="standard">Standard</button>
+    <button data-layer-opt="satellite">Satellite</button>
+    <button data-layer-opt="dark">Dark</button>
+  </div>
+  <div class="menu-sec">Jhatka sensor (auto khadda)</div>
+  <div style="padding:6px 20px 0">
+    <input type="range" id="sensSlider" min="6" max="22" step="1" />
+    <div class="menu-note" id="sensText" style="padding:2px 0 6px"></div>
+    <div class="toggle-row"><span>Ride mode (auto-detect)</span><button id="rideToggle" class="switch" aria-label="Ride"></button></div>
+    <div class="toggle-row"><span>Urdu awaz</span><button id="voiceToggle" class="switch on" aria-label="Voice"></button></div>
+  </div>
+  <div class="menu-sec">About</div>
+  <div class="menu-note">Khadda Map — Karachi ke khadde, khule gutter, paani aur road khudai log mil kar mark karte hain. Route par khadde pehle gin kar bata diye jate hain. Map data © OpenStreetMap, traffic time Mapbox se.</div>
+</aside>
+
+<!-- Report modal -->
+<div id="reportModal" class="modal-scrim hidden">
+  <div class="modal-card">
+    <div class="modal-title">🕳️ Khadda report karo</div>
+    <div class="sheet-sub" id="reportWhere">Jagah: meri location</div>
+    <div class="cat-grid" id="reportCats">
+      <button class="cat-btn active" data-cat="khadda"><span class="ce">🕳️</span>Khadda</button>
+      <button class="cat-btn" data-cat="gutter"><span class="ce">🚨</span>Khula Gutter</button>
+      <button class="cat-btn" data-cat="water"><span class="ce">💧</span>Paani Khara</button>
+      <button class="cat-btn" data-cat="construction"><span class="ce">🚧</span>Road Khudai</button>
+    </div>
+    <div class="lbl">Kitna bara hai</div>
+    <div class="sev-row" id="reportSevs">
+      <button class="sev-btn" data-sev="minor">Chhota</button>
+      <button class="sev-btn active" data-sev="major">Bara</button>
+      <button class="sev-btn" data-sev="severe">Khatarnak</button>
+    </div>
+    <div class="lbl">Jagah ka naam (landmark)</div>
+    <input id="reportLandmark" class="text-in" type="text" placeholder="Masalan: Nursery Bus Stop ke samne" />
+    <div class="lbl">Note (optional)</div>
+    <input id="reportNote" class="text-in" type="text" placeholder="Masalan: left lane me gehra hai" />
+    <div class="action-row">
+      <button id="reportCancel" class="btn-ghost">Cancel</button>
+      <button id="reportSubmit" class="btn-primary" style="flex:1;justify-content:center;background:var(--red)">Report karo</button>
+    </div>
+  </div>
+</div>
+
+<script>
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -687,1697 +1048,1026 @@ svg.leaflet-image-layer.leaflet-interactive path {
 //# sourceMappingURL=leaflet.js.map
 
 </script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+<script>
+(function(){
+'use strict';
+/* ================= Khadda Map — Google Maps clone + khadda add-ons ================= */
+var MAPBOX_TOKEN = 'pk.eyJ1Ijoia2luZ3NhcWliMjUiLCJhIjoiY215ZTd4b3Y3MTVyYTJ6dGdqMnozN2xuMyJ9.XDW9UuKx7oCaRiDue37X7Q';
+var SG_CONFIG = { SUPABASE_URL:'https://prmlhnbaxzarhfarlgkc.supabase.co', SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWxobmJheHphcmhmYXJsZ2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjMyMzQsImV4cCI6MjExNDEzOTIzNH0.nf4w1e0I0x4Rq2v7tM5iZ3mH9Q5f0vF7mJxYJ7q5VJE' };
+var VERIFY_THRESHOLD = 5, FIXED_THRESHOLD = 3, COOLDOWN_MS = 2500;
+var CAT_META = {
+  khadda:{label:'Khadda',emoji:'🕳️',ur:'khadda'},
+  gutter:{label:'Khula Gutter',emoji:'🚨',ur:'khula gutter'},
+  water:{label:'Paani Khara',emoji:'💧',ur:'paani khara'},
+  construction:{label:'Road Khudai',emoji:'🚧',ur:'road khudai'}
+};
+var CAT_DAYS = { khadda:0, gutter:7, water:1, construction:7 };
+var SEV_UR = { minor:'chhota', major:'bara', severe:'bahut bara khatarnak' };
+var KARACHI_PLACES = {
+  'nursery':{lat:24.8732,lng:67.0748,name:'Nursery, Shahrah-e-Faisal'},
+  'karsaz':{lat:24.8794,lng:67.0865,name:'Karsaz Bridge'},
+  'university road':{lat:24.9089,lng:67.0935,name:'University Road'},
+  'expo':{lat:24.9018,lng:67.0836,name:'Expo Centre'},
+  'saddar':{lat:24.8568,lng:67.0195,name:'Saddar Karachi'},
+  'landhi':{lat:24.8412,lng:67.1976,name:'Landhi Industrial Area'},
+  'korangi':{lat:24.8351,lng:67.1251,name:'Korangi Crossing'},
+  'gulshan':{lat:24.9207,lng:67.0933,name:'Gulshan-e-Iqbal'},
+  'clifton':{lat:24.8138,lng:67.0300,name:'Clifton Karachi'},
+  'drigh road':{lat:24.8842,lng:67.0972,name:'Drigh Road'}
+};
+var DEFAULT_HAZARDS = [
+  {id:'hz_1',severity:'minor',lat:24.8732,lng:67.0748,category:'khadda',note:'Left lane par lagatar chhote khadde',landmark:'Nursery Bus Stop',votes:2,fixedVotes:0,downVotes:0},
+  {id:'hz_2',severity:'major',lat:24.8794,lng:67.0865,category:'khadda',note:'Pull ke joint ke paas gehra khadda',landmark:'Karsaz Pull ke upar',votes:5,fixedVotes:0,downVotes:0},
+  {id:'hz_3',severity:'minor',lat:24.8842,lng:67.0972,category:'water',note:'Paani khara hone se khadda chhupa hua hai',landmark:'Drigh Road Service Lane',votes:1,fixedVotes:0,downVotes:0},
+  {id:'hz_4',severity:'severe',lat:24.8925,lng:67.0912,category:'gutter',note:'Khula gutter / manhole — raat ko intehai khatarnak',landmark:'Stadium Road Junction',votes:7,fixedVotes:0,downVotes:0},
+  {id:'hz_5',severity:'major',lat:24.9018,lng:67.0836,category:'construction',note:'Road khudai aur mitti — slip hone ka khatra',landmark:'Expo Centre Signal',votes:4,fixedVotes:0,downVotes:0},
+  {id:'hz_6',severity:'minor',lat:24.9089,lng:67.0935,category:'khadda',note:'Uneven patch near U-turn',landmark:'University Road Track',votes:3,fixedVotes:0,downVotes:0}
+];
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function haversineM(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+function fmtDist(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function getDeviceHash(){try{var id=localStorage.getItem('sg_device_hash');if(!id){id='dev_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('sg_device_hash',id);}return id;}catch(e){return 'dev_temp';}}
 
-    html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
-      background-color: #f5f6f8;
-      color: #111827;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+var prefs = store('km_prefs') || {};
+var state = {
+  hazards: JSON.parse(JSON.stringify(DEFAULT_HAZARDS)),
+  lastGps:null, speedKmh:0, watchId:null, riding:false, motionHandler:null, lastTriggerAt:0,
+  sensitivity: (prefs.sensitivity>=6&&prefs.sensitivity<=22)?prefs.sensitivity:12,
+  voice: prefs.voice!==false, theme: prefs.theme||'auto', layer: prefs.layer||'standard',
+  trafficColors: prefs.trafficColors!==false, showHazards: prefs.showHazards!==false,
+  fromPlace:null, toPlace:null, pinMode:null, mode:'car',
+  routeOptions:[], selectedRouteIdx:0, routeCoords:[], routeHazards:[],
+  nav:{active:false,steps:[],stepIdx:0,announced:-1,rerouting:false,lastReroute:0},
+  warnedIds:new Set(), reportCat:'khadda', reportSev:'major', reportCoords:null,
+  saved: store('km_saved')||[], recents: store('km_recents')||[], activeChip:null
+};
+try{
+  var savedData = store('khadda_map_v1_data');
+  if(savedData && Array.isArray(savedData.hazards) && savedData.hazards.length) state.hazards = savedData.hazards;
+}catch(e){}
+function persist(){ store('khadda_map_v1_data',{hazards:state.hazards,sensitivity:state.sensitivity});
+  store('km_prefs',{sensitivity:state.sensitivity,voice:state.voice,theme:state.theme,layer:state.layer,trafficColors:state.trafficColors,showHazards:state.showHazards}); }
+function isActiveHazard(h){ if((h.fixedVotes||0)>=FIXED_THRESHOLD) return false;
+  var days=CAT_DAYS[h.category]||0;
+  if(days && h.createdAt && Date.now()-h.createdAt>days*24*3600*1000) return false; return true; }
+
+/* ---------- Theme ---------- */
+function applyTheme(){
+  var dark = state.theme==='dark' || (state.theme==='auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  document.querySelectorAll('[data-theme-opt]').forEach(function(b){b.classList.toggle('active',b.dataset.themeOpt===state.theme);});
+}
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(state.theme==='auto')applyTheme();});
+
+/* ---------- Banner ---------- */
+var bannerTimer=null;
+function showBanner(title,msg,color){
+  $('bannerTitle').textContent=title; $('bannerMsg').textContent=msg;
+  $('bannerDot').style.background=color||'#1a73e8';
+  $('banner').classList.remove('hidden');
+  clearTimeout(bannerTimer); bannerTimer=setTimeout(function(){$('banner').classList.add('hidden');},5200);
+}
+
+/* ---------- Urdu voice (serious only) ---------- */
+function speakUrdu(text){
+  if(!state.voice || !('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    var voices=window.speechSynthesis.getVoices()||[];
+    var v=voices.find(function(x){return /ur[-_]/i.test(x.lang);})||voices.find(function(x){return /hi[-_]/i.test(x.lang);});
+    if(v){u.voice=v;u.lang=v.lang;} else u.lang='ur-PK';
+    u.rate=0.98; window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function beep(freq,dur){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    var ctx=beep._ctx||(beep._ctx=new AC()); if(ctx.state==='suspended')ctx.resume();
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=freq||880; g.gain.value=0.12; o.connect(g); g.connect(ctx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+(dur||0.25)); o.stop(ctx.currentTime+(dur||0.25));
+  }catch(e){}
+}
+function announceHazard(h,distM){
+  var cat=CAT_META[h.category]||CAT_META.khadda;
+  var msg = distM>25
+    ? 'Khayal rakho. Aage '+Math.round(distM)+' meter par '+h.landmark+' ke paas '+SEV_UR[h.severity]+' '+cat.ur+' hai. Speed kam kar lo.'
+    : h.landmark+' par '+SEV_UR[h.severity]+' '+cat.ur+' mark ho gaya hai.';
+  beep(h.severity==='severe'?620:880,0.3);
+  if(navigator.vibrate) navigator.vibrate(h.severity==='severe'?[200,80,200]:[150]);
+  speakUrdu(msg);
+}
+function speakRouteBriefing(){
+  var opt=state.routeOptions[state.selectedRouteIdx]; if(!opt)return;
+  var hz=opt.hazards;
+  if(!hz.length){ speakUrdu('Rasta saaf hai. Is raste par koi khadda report nahi. Takreeban '+opt.min+' minute lagenge.'); return; }
+  var counts={}; hz.forEach(function(h){counts[h.category]=(counts[h.category]||0)+1;});
+  var bits=Object.keys(counts).map(function(k){return counts[k]+' '+(CAT_META[k]?CAT_META[k].ur:k);}).join(', ');
+  var worst=hz.slice().sort(function(a,b){return ({severe:3,major:2,minor:1}[b.severity]-{severe:3,major:2,minor:1}[a.severity]);})[0];
+  speakUrdu('Is raste par kul '+hz.length+' khatre hain: '+bits+'. Sab se bara khatra '+worst.landmark+' par hai. Takreeban '+opt.min+' minute lagenge. Aaram se chalao.');
+}
+
+/* ---------- Map ---------- */
+var map=null, baseLayer=null, hazardLayer=null, placeLayer=null, routeLayer=null, myMarker=null, destMarker=null, fromMarker=null;
+var TILE_LAYERS={
+  standard:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'© OpenStreetMap contributors',maxZoom:19},
+  satellite:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',attr:'Esri World Imagery',maxZoom:18},
+  dark:{url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',attr:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}
+};
+function setLayer(name){
+  state.layer=name; persist();
+  document.querySelectorAll('[data-layer]').forEach(function(b){b.classList.toggle('active',b.dataset.layer===name);});
+  document.querySelectorAll('[data-layer-opt]').forEach(function(b){b.classList.toggle('active',b.dataset.layerOpt===name);});
+  if(!map||typeof L==='undefined')return;
+  if(baseLayer)map.removeLayer(baseLayer);
+  var t=TILE_LAYERS[name]||TILE_LAYERS.standard;
+  baseLayer=L.tileLayer(t.url,{attribution:t.attr,maxZoom:t.maxZoom,subdomains:t.subdomains||'abc'});
+  baseLayer.on('tileerror',function(){ showBanner('Map tiles nahi aa rahe','Internet check karo, map ki tasveerein load nahi ho rahi.','#d93025'); });
+  baseLayer.addTo(map); baseLayer.bringToBack();
+}
+function hzIcon(h){
+  var cat=CAT_META[h.category]||CAT_META.khadda;
+  return L.divIcon({className:'',html:'<div class="hz-pin hz-'+h.severity+'"><span>'+cat.emoji+'</span></div>',iconSize:[34,34],iconAnchor:[17,32]});
+}
+function renderHazards(){
+  if(!map||typeof L==='undefined')return;
+  if(hazardLayer)map.removeLayer(hazardLayer);
+  hazardLayer=L.layerGroup();
+  if(state.showHazards){
+    state.hazards.filter(isActiveHazard).forEach(function(h){
+      var m=L.marker([h.lat,h.lng],{icon:hzIcon(h)});
+      m.on('click',function(){openHazardSheet(h);});
+      hazardLayer.addLayer(m);
+    });
+  }
+  hazardLayer.addTo(map);
+}
+function renderMyLocation(){
+  if(!map||typeof L==='undefined'||!state.lastGps)return;
+  var ll=[state.lastGps.lat,state.lastGps.lng];
+  if(!myMarker){ myMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="my-dot"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map); }
+  else myMarker.setLatLng(ll);
+}
+var longPressTimer=null;
+function initMap(){
+  if(typeof L==='undefined'){ showBanner('Map load nahi hua','Page dobara kholo.','#d93025'); return; }
+  map=L.map('map',{zoomControl:false,attributionControl:true}).setView([24.890,67.088],13);
+  L.control.zoom({position:'bottomleft'}).addTo(map);
+  setLayer(state.layer);
+  renderHazards();
+  map.on('click',function(e){
+    $('layersPop').classList.add('hidden');
+    if(state.pinMode){ setPlaceFromPin(state.pinMode,e.latlng.lat,e.latlng.lng); return; }
+    openPlaceSheet({lat:e.latlng.lat,lng:e.latlng.lng,name:null},true);
+  });
+  map.on('contextmenu',function(e){
+    state.reportCoords={lat:e.latlng.lat,lng:e.latlng.lng};
+    openReportModal('Map par chuni hui jagah');
+  });
+}
+</script>
+<script>
+/* ---------- Sheet ---------- */
+function openSheet(html){ $('sheetBody').innerHTML=html; $('sheet').classList.add('open'); }
+function closeSheet(){ $('sheet').classList.remove('open'); }
+(function(){
+  var startY=null;
+  var h=$('sheetHandle');
+  h.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
+  h.addEventListener('touchmove',function(e){
+    if(startY===null)return;
+    if(e.touches[0].clientY-startY>60){closeSheet();startY=null;}
+  },{passive:true});
+  h.addEventListener('click',function(){ if($('sheet').classList.contains('open'))closeSheet(); });
+})();
+
+/* ---------- Geocoding (Nominatim) ---------- */
+function nominatimSearch(q){
+  var url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=pk&viewbox=66.9,25.2,67.6,24.7&bounded=0&q='+encodeURIComponent(q);
+  return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():[];})
+    .then(function(rows){ return (rows||[]).map(function(r){
+      return {lat:parseFloat(r.lat),lng:parseFloat(r.lon),name:(r.display_name||'').split(',').slice(0,2).join(', '),sub:r.display_name};
+    }); }).catch(function(){return [];});
+}
+function reverseName(lat,lng){
+  return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng)
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){ return d&&d.display_name?d.display_name.split(',').slice(0,3).join(', '):null; })
+    .catch(function(){return null;});
+}
+function localPlace(q){
+  q=q.trim().toLowerCase();
+  for(var k in KARACHI_PLACES){ if(q===k||q.indexOf(k)>=0) return KARACHI_PLACES[k]; }
+  return null;
+}
+function addRecent(place){
+  state.recents=state.recents.filter(function(r){return !(Math.abs(r.lat-place.lat)<0.0005&&Math.abs(r.lng-place.lng)<0.0005);});
+  state.recents.unshift({lat:place.lat,lng:place.lng,name:place.name});
+  state.recents=state.recents.slice(0,12); store('km_recents',state.recents);
+}
+function isSaved(place){ return state.saved.some(function(s){return Math.abs(s.lat-place.lat)<0.0005&&Math.abs(s.lng-place.lng)<0.0005;}); }
+function toggleSaved(place){
+  if(isSaved(place)) state.saved=state.saved.filter(function(s){return !(Math.abs(s.lat-place.lat)<0.0005&&Math.abs(s.lng-place.lng)<0.0005);});
+  else state.saved.unshift({lat:place.lat,lng:place.lng,name:place.name});
+  store('km_saved',state.saved);
+}
+function sharePlace(place){
+  var url=location.origin+location.pathname+'?lat='+place.lat.toFixed(6)+'&lng='+place.lng.toFixed(6);
+  var data={title:'Khadda Map',text:(place.name||'Jagah')+' — Khadda Map par dekho',url:url};
+  if(navigator.share){ navigator.share(data).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){showBanner('Link copy ho gaya','Jagah ka link copy kar diya hai.','#188038');}); }
+}
+
+/* ---------- Place detail sheet ---------- */
+function nearbyHazardCount(lat,lng){
+  return state.hazards.filter(isActiveHazard).filter(function(h){return haversineM(lat,lng,h.lat,h.lng)<=500;}).length;
+}
+function openPlaceSheet(place,fromMapTap){
+  closeSheet();
+  if(typeof L!=='undefined'&&map){
+    if(destMarker)map.removeLayer(destMarker);
+    destMarker=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'',html:'<div class="dest-pin">📍</div>',iconSize:[34,34],iconAnchor:[17,32]})}).addTo(map);
+  }
+  var dist=state.lastGps?haversineM(state.lastGps.lat,state.lastGps.lng,place.lat,place.lng):null;
+  function render(name){
+    place.name=name||place.name||'Chuni hui jagah';
+    var hz=nearbyHazardCount(place.lat,place.lng);
+    openSheet(
+      '<div class="sheet-title">'+esc(place.name)+'</div>'+
+      '<div class="sheet-sub">'+(dist!==null?fmtDist(dist)+' door • ':'')+place.lat.toFixed(5)+', '+place.lng.toFixed(5)+
+      (hz?' • ⚠️ qareeb '+hz+' khadde report hain':' • ✅ qareeb koi khadda report nahi')+'</div>'+
+      '<div class="action-row">'+
+        '<button class="btn-primary" id="psDir">➤ Directions</button>'+
+        '<button class="btn-ghost" id="psSave">'+(isSaved(place)?'⭐ Saved':'☆ Save')+'</button>'+
+        '<button class="btn-ghost" id="psShare">↗ Share</button>'+
+        '<button class="btn-ghost" id="psReport">🕳️ Khadda yahan</button>'+
+      '</div>');
+    $('psDir').addEventListener('click',function(){ closeSheet(); openDirections(null,place); });
+    $('psSave').addEventListener('click',function(){ toggleSaved(place); render(place.name); });
+    $('psShare').addEventListener('click',function(){ sharePlace(place); });
+    $('psReport').addEventListener('click',function(){ state.reportCoords={lat:place.lat,lng:place.lng}; openReportModal(place.name); });
+  }
+  if(place.name) render(place.name);
+  else { render(null); reverseName(place.lat,place.lng).then(function(n){ if(n)render(n); }); }
+}
+
+/* ---------- Hazard sheet + votes ---------- */
+function nearEnough(h){ return state.lastGps && haversineM(state.lastGps.lat,state.lastGps.lng,h.lat,h.lng)<=500; }
+function openHazardSheet(h){
+  var cat=CAT_META[h.category]||CAT_META.khadda;
+  var dist=state.lastGps?haversineM(state.lastGps.lat,state.lastGps.lng,h.lat,h.lng):null;
+  var canVote=nearEnough(h);
+  openSheet(
+    '<div class="sheet-title">'+cat.emoji+' '+esc(h.landmark)+'</div>'+
+    '<div class="sheet-sub">'+cat.label+' • '+SEV_UR[h.severity]+(dist!==null?' • '+fmtDist(dist)+' door':'')+
+    ((h.votes||0)>=VERIFY_THRESHOLD?' • <span class="verified-tag">✓ Logon ne verify kiya</span>':'')+'</div>'+
+    (h.note?'<div style="font-size:14px;margin-bottom:6px">'+esc(h.note)+'</div>':'')+
+    '<div style="font-size:13px;color:var(--muted)">👍 '+(h.votes||0)+' sahi • 👎 '+(h.downVotes||0)+' galat • ✅ '+(h.fixedVotes||0)+' theek ho gaya</div>'+
+    (canVote?'':'<div style="font-size:13px;color:#b45309;font-weight:600;margin-top:8px">Vote dene ke liye is jagah ke 500 meter ke andar hona zaroori hai'+(state.lastGps?' (abhi '+fmtDist(dist)+' door ho)':' (GPS on karo)')+'.</div>')+
+    '<div class="action-row">'+
+      '<button class="btn-ghost" id="hzUp" '+(canVote?'':'disabled style="opacity:.45"')+'>👍 Sahi hai</button>'+
+      '<button class="btn-ghost" id="hzDown" '+(canVote?'':'disabled style="opacity:.45"')+'>👎 Galat hai</button>'+
+      '<button class="btn-ghost" id="hzFixed" '+(canVote?'':'disabled style="opacity:.45"')+'>✅ Theek ho gaya</button>'+
+    '</div>'+
+    '<div class="action-row"><button class="btn-primary" id="hzDir">➤ Yahan ka rasta</button>'+
+    '<button class="btn-ghost" id="hzSpeak">🔊 Urdu alert</button></div>');
+  if(canVote){
+    $('hzUp').addEventListener('click',function(){voteHazard(h,'up');});
+    $('hzDown').addEventListener('click',function(){voteHazard(h,'down');});
+    $('hzFixed').addEventListener('click',function(){voteHazard(h,'fixed');});
+  }
+  $('hzDir').addEventListener('click',function(){ closeSheet(); openDirections(null,{lat:h.lat,lng:h.lng,name:h.landmark}); });
+  $('hzSpeak').addEventListener('click',function(){ announceHazard(h,dist||100); });
+}
+function voteHazard(h,type){
+  if(type==='up'){ h.votes=(h.votes||0)+1; if(h.votes===VERIFY_THRESHOLD)speakUrdu(h.landmark+' par khadda logon ne verify kar diya hai.'); }
+  if(type==='down'){ h.downVotes=(h.downVotes||0)+1; }
+  if(type==='fixed'){ h.fixedVotes=(h.fixedVotes||0)+1;
+    if(h.fixedVotes>=FIXED_THRESHOLD){ showBanner('Khadda theek ho gaya',h.landmark+' map se hata diya gaya hai. Shukriya!','#188038'); closeSheet(); } }
+  persist(); castLiveVote(h,type); renderHazards(); refreshRouteHazards();
+  if(type!=='fixed'||h.fixedVotes<FIXED_THRESHOLD) openHazardSheet(h);
+}
+
+/* ---------- Supabase live sync (mojooda code) ---------- */
+function pushToLive(h){
+  fetch(SG_CONFIG.SUPABASE_URL+'/rest/v1/hazards',{method:'POST',
+    headers:{apikey:SG_CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+SG_CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({city:h.city||'Karachi',category:h.category||'khadda',severity:h.severity||'major',
+      landmark:h.landmark||'Naam nahi diya',note:h.note||'',lat:h.lat,lng:h.lng,votes:1})
+  }).catch(function(){});
+}
+function castLiveVote(h,type){
+  if(!h.liveId)return;
+  fetch(SG_CONFIG.SUPABASE_URL+'/rest/v1/rpc/cast_hazard_vote',{method:'POST',
+    headers:{apikey:SG_CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+SG_CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_hazard_id:h.liveId,p_device_hash:getDeviceHash(),p_vote_type:type})
+  }).catch(function(){});
+}
+function syncFromSupabase(){
+  fetch(SG_CONFIG.SUPABASE_URL+'/rest/v1/hazards?select=*&status=neq.resolved&limit=500',
+    {headers:{apikey:SG_CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+SG_CONFIG.SUPABASE_ANON_KEY}})
+  .then(function(r){return r.ok?r.json():null;})
+  .then(function(rows){
+    if(Array.isArray(rows)&&rows.length){
+      state.hazards=rows.map(function(row){return{
+        id:row.id,liveId:row.id,city:row.city||'Karachi',category:row.category||'khadda',
+        severity:row.severity||'major',landmark:row.landmark,note:row.note||'',
+        lat:row.lat,lng:row.lng,votes:row.votes||1,fixedVotes:row.fixed_votes||0,downVotes:0,
+        createdAt:row.created_at?new Date(row.created_at).getTime():Date.now(),time:'Live'};});
+      persist(); renderHazards(); refreshRouteHazards();
     }
+  }).catch(function(){});
+}
 
-    .tabular { font-variant-numeric: tabular-nums; }
+/* ---------- Report ---------- */
+function openReportModal(whereLabel){
+  $('reportWhere').textContent='Jagah: '+(whereLabel||(state.lastGps?'meri location':'map ka center'));
+  $('reportModal').classList.remove('hidden');
+}
+function submitReport(){
+  var center=state.reportCoords||state.lastGps||(map?map.getCenter():{lat:24.888,lng:67.089});
+  var lm=($('reportLandmark').value||'').trim()||'Karachi Road Spot';
+  var h={id:'hz_'+Date.now(),severity:state.reportSev,lat:center.lat,lng:center.lng,city:'Karachi',
+    category:state.reportCat,note:($('reportNote').value||'').trim(),landmark:lm,
+    votes:1,fixedVotes:0,downVotes:0,createdAt:Date.now(),
+    time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+  state.hazards.push(h); persist(); pushToLive(h); renderHazards(); refreshRouteHazards();
+  state.reportCoords=null;
+  $('reportModal').classList.add('hidden'); closeSheet();
+  showBanner('Report ho gaya',lm+' map par mark ho gaya. 5 votes par verified ho jayega.','#d93025');
+  speakUrdu(lm+' par '+SEV_UR[h.severity]+' '+(CAT_META[h.category]||CAT_META.khadda).ur+' mark kar diya gaya hai.');
+  if(map)map.setView([h.lat,h.lng],Math.max(map.getZoom(),15));
+}
 
-    /* Original clean warning marker pins with Verified ring */
-    .sg-pin {
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      border: 2.5px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 13px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
-      line-height: 1;
-      position: relative;
+/* ---------- Category chips + Overpass ---------- */
+var CHIPS=[
+  {key:'fuel',label:'Petrol Pump',emoji:'⛽',q:'node["amenity"="fuel"]'},
+  {key:'restaurant',label:'Restaurant',emoji:'🍽️',q:'node["amenity"~"restaurant|fast_food|cafe"]'},
+  {key:'atm',label:'ATM',emoji:'🏧',q:'node["amenity"="atm"]'},
+  {key:'hospital',label:'Hospital',emoji:'🏥',q:'node["amenity"~"hospital|clinic"]'},
+  {key:'pharmacy',label:'Pharmacy',emoji:'💊',q:'node["amenity"="pharmacy"]'},
+  {key:'masjid',label:'Masjid',emoji:'🕌',q:'node["amenity"="place_of_worship"]["religion"="muslim"]'},
+  {key:'hotel',label:'Hotel',emoji:'🏨',q:'node["tourism"~"hotel|guest_house"]'},
+  {key:'shopping',label:'Shopping',emoji:'🛍️',q:'node["shop"~"mall|supermarket|department_store"]'}
+];
+function renderChips(){
+  $('chips').innerHTML=CHIPS.map(function(c){
+    return '<button class="chip'+(state.activeChip===c.key?' active':'')+'" data-chip="'+c.key+'">'+c.emoji+' '+c.label+'</button>';
+  }).join('');
+  document.querySelectorAll('[data-chip]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var c=CHIPS.find(function(x){return x.key===b.dataset.chip;});
+      if(state.activeChip===c.key){ state.activeChip=null; renderChips(); clearPlaces(); closeSheet(); return; }
+      state.activeChip=c.key; renderChips(); searchCategory(c);
+    });
+  });
+}
+function clearPlaces(){ if(placeLayer&&map){map.removeLayer(placeLayer);placeLayer=null;} }
+function searchCategory(c){
+  var center=state.lastGps||(map?map.getCenter():{lat:24.89,lng:67.088});
+  openSheet('<div class="sheet-title">'+c.emoji+' '+c.label+'</div><div class="sheet-sub">Qareebi jagahen dhoondh raha hun…</div>');
+  var query='[out:json][timeout:25];'+c.q+'(around:5000,'+center.lat+','+center.lng+');out body 40;';
+  fetch('https://overpass-api.de/api/interpreter',{method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'data='+encodeURIComponent(query)})
+  .then(function(r){return r.ok?r.json():null;})
+  .then(function(d){
+    var els=(d&&d.elements)||[];
+    var places=els.map(function(e){
+      return {lat:e.lat,lng:e.lon,name:(e.tags&&(e.tags.name||e.tags['name:en']))||c.label,
+        sub:(e.tags&&((e.tags['addr:street']||'')+' '+(e.tags['addr:suburb']||'')).trim())||''};
+    }).sort(function(a,b){
+      return haversineM(center.lat,center.lng,a.lat,a.lng)-haversineM(center.lat,center.lng,b.lat,b.lng);
+    }).slice(0,20);
+    clearPlaces();
+    if(typeof L!=='undefined'&&map){
+      placeLayer=L.layerGroup();
+      places.forEach(function(p){
+        var m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="place-pin"><span>'+c.emoji+'</span></div>',iconSize:[32,32],iconAnchor:[16,30]})});
+        m.on('click',function(){openPlaceSheet(p);});
+        placeLayer.addLayer(m);
+      });
+      placeLayer.addTo(map);
+      if(places.length) map.fitBounds(places.map(function(p){return[p.lat,p.lng];}).concat([[center.lat,center.lng]]),{padding:[50,50]});
     }
-    .sg-pin-minor { background: #f59e0b; }
-    .sg-pin-major { background: #ea580c; }
-    .sg-pin-severe { background: #dc2626; width: 32px; height: 32px; font-size: 15px; }
-    .sg-pin-verified {
-      box-shadow: 0 0 0 3px #10b981, 0 4px 12px rgba(0, 0, 0, 0.35);
+    if(!places.length){
+      openSheet('<div class="sheet-title">'+c.emoji+' '+c.label+'</div><div class="sheet-sub">5 km ke andar koi jagah nahi mili. Map ko doosri jagah le ja kar phir try karo.</div>');
+      return;
     }
-    .sg-pin-badge {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #10b981;
-      border: 1.5px solid #fff;
-      color: #fff;
-      font-size: 8px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    openSheet('<div class="sheet-title">'+c.emoji+' '+c.label+'</div><div class="sheet-sub">'+places.length+' jagahen mili, sab se qareeb pehle</div>'+
+      places.map(function(p,i){
+        var d=haversineM(center.lat,center.lng,p.lat,p.lng);
+        return '<button class="place-row" data-place="'+i+'"><span class="place-ico">'+c.emoji+'</span>'+
+          '<span style="min-width:0"><div class="place-name">'+esc(p.name)+'</div>'+
+          (p.sub?'<div class="place-sub">'+esc(p.sub)+'</div>':'')+'</span>'+
+          '<span class="place-dist">'+fmtDist(d)+'</span></button>';
+      }).join(''));
+    document.querySelectorAll('[data-place]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var p=places[+b.dataset.place];
+        if(map)map.setView([p.lat,p.lng],16);
+        openPlaceSheet(p);
+      });
+    });
+  })
+  .catch(function(){
+    openSheet('<div class="sheet-title">'+c.emoji+' '+c.label+'</div><div class="sheet-sub">Jagahen load nahi hui, internet check kar ke dobara try karo.</div>');
+  });
+}
+</script>
+<script>
+/* ---------- Main search ---------- */
+var searchTimer=null;
+function suggestHtml(items,head){
+  return (head?'<div class="suggest-head">'+head+'</div>':'')+items.map(function(p,i){
+    return '<button class="suggest-item" data-sug="'+i+'"><span class="suggest-ico">'+(p.ico||'📍')+'</span>'+
+      '<span style="min-width:0"><div class="suggest-name">'+esc(p.name)+'</div>'+
+      (p.sub?'<div class="suggest-sub">'+esc(p.sub)+'</div>':'')+'</span></button>';
+  }).join('');
+}
+function bindSuggest(box,items,onPick){
+  box.querySelectorAll('[data-sug]').forEach(function(b){
+    b.addEventListener('click',function(){onPick(items[+b.dataset.sug]);});
+  });
+}
+function showRecentsSaved(){
+  var box=$('suggestBox'); var items=[]; var html='';
+  if(state.saved.length){ html+='<div class="suggest-head">⭐ Saved</div>';
+    state.saved.slice(0,5).forEach(function(p){items.push(Object.assign({ico:'⭐'},p));});
+    html+=suggestHtml(items.slice(0,5)); }
+  var start=items.length;
+  if(state.recents.length){ html+='<div class="suggest-head">🕐 Recent</div>';
+    var rec=state.recents.slice(0,6).map(function(p){return Object.assign({ico:'🕐'},p);});
+    items=items.concat(rec); html+=suggestHtml(rec).replace(/data-sug="(\d+)"/g,function(m,n){return 'data-sug="'+(+n+start)+'"';}); }
+  if(!items.length){ box.classList.add('hidden'); return; }
+  box.innerHTML=html; box.classList.remove('hidden');
+  bindSuggest(box,items,function(p){ pickSearchPlace(p); });
+}
+function pickSearchPlace(p){
+  $('suggestBox').classList.add('hidden');
+  $('searchInput').value=p.name; $('clearSearchBtn').classList.remove('hidden');
+  addRecent(p);
+  if(map)map.setView([p.lat,p.lng],16);
+  openPlaceSheet(p);
+}
+function setupMainSearch(){
+  var inp=$('searchInput'), box=$('suggestBox');
+  inp.addEventListener('focus',function(){ if(!inp.value.trim())showRecentsSaved(); });
+  inp.addEventListener('input',function(){
+    var q=inp.value.trim();
+    $('clearSearchBtn').classList.toggle('hidden',!q);
+    clearTimeout(searchTimer);
+    if(q.length<3){ if(!q)showRecentsSaved(); else box.classList.add('hidden'); return; }
+    searchTimer=setTimeout(function(){
+      nominatimSearch(q).then(function(items){
+        var loc=localPlace(q);
+        if(loc&&!items.some(function(i){return Math.abs(i.lat-loc.lat)<0.001;})) items.unshift({lat:loc.lat,lng:loc.lng,name:loc.name,sub:'Karachi'});
+        if(!items.length){ box.innerHTML='<div class="suggest-head">Koi jagah nahi mili</div>'; box.classList.remove('hidden'); return; }
+        box.innerHTML=suggestHtml(items); box.classList.remove('hidden');
+        bindSuggest(box,items,pickSearchPlace);
+      });
+    },400);
+  });
+  $('clearSearchBtn').addEventListener('click',function(){
+    inp.value=''; $('clearSearchBtn').classList.add('hidden'); box.classList.add('hidden');
+    state.activeChip=null; renderChips(); clearPlaces(); closeSheet(); inp.focus();
+  });
+  document.addEventListener('click',function(e){
+    if(!$('topBar').contains(e.target)) box.classList.add('hidden');
+  });
+}
+
+/* ---------- Directions ---------- */
+var MODE_PROFILES={car:'driving-traffic',bike:'cycling',walk:'walking'};
+function openDirections(from,to){
+  $('dirPanel').classList.remove('hidden');
+  $('topBar').classList.add('hidden'); $('chips').classList.add('hidden');
+  closeSheet();
+  if(from){ state.fromPlace=from; $('fromInput').value=from.name||''; }
+  else if(state.lastGps&&!state.fromPlace){ state.fromPlace={lat:state.lastGps.lat,lng:state.lastGps.lng,name:'Meri location'}; $('fromInput').value='Meri location ◎'; }
+  if(to){ state.toPlace=to; $('toInput').value=to.name||''; }
+  if(state.fromPlace&&state.toPlace) findRoute(false);
+  else if(!to) setTimeout(function(){$('toInput').focus();},150);
+}
+function closeDirections(){
+  $('dirPanel').classList.add('hidden');
+  $('topBar').classList.remove('hidden'); $('chips').classList.remove('hidden');
+  $('dirSuggest').classList.add('hidden');
+}
+function setPlace(which,place,label){
+  if(which==='from'){state.fromPlace=place;$('fromInput').value=label||place.name;}
+  else{state.toPlace=place;$('toInput').value=label||place.name;}
+  $('dirSuggest').classList.add('hidden');
+  if(state.fromPlace&&state.toPlace)findRoute(false);
+}
+function setPlaceFromPin(which,lat,lng){
+  state.pinMode=null;
+  showBanner('Pin lag gaya','Jagah set ho gayi hai.','#188038');
+  reverseName(lat,lng).then(function(n){
+    setPlace(which,{lat:lat,lng:lng,name:n||'Pin wali jagah'},(n||'Pin wali jagah')+' 📍');
+  });
+  setPlace(which,{lat:lat,lng:lng,name:'Pin wali jagah'},'Pin wali jagah 📍');
+}
+function setupDirSearch(which){
+  var inp=$(which+'Input'), box=$('dirSuggest'), timer=null;
+  inp.addEventListener('input',function(){
+    if(which==='from')state.fromPlace=null; else state.toPlace=null;
+    var q=inp.value.trim(); clearTimeout(timer);
+    if(q.length<3){box.classList.add('hidden');return;}
+    timer=setTimeout(function(){
+      nominatimSearch(q).then(function(items){
+        var loc=localPlace(q);
+        if(loc&&!items.some(function(i){return Math.abs(i.lat-loc.lat)<0.001;}))items.unshift({lat:loc.lat,lng:loc.lng,name:loc.name,sub:'Karachi'});
+        if(!items.length){box.classList.add('hidden');return;}
+        box.innerHTML='<div style="background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden">'+suggestHtml(items)+'</div>';
+        box.classList.remove('hidden');
+        bindSuggest(box,items,function(p){addRecent(p);setPlace(which,p);});
+      });
+    },400);
+  });
+}
+function hazardsOnCoords(coords){
+  return state.hazards.filter(isActiveHazard).filter(function(h){
+    var best=1e12;
+    for(var i=0;i<coords.length;i+=2){ var d=haversineM(h.lat,h.lng,coords[i][0],coords[i][1]); if(d<best)best=d; if(best<=200)return true; }
+    return best<=200;
+  });
+}
+function refreshRouteHazards(){
+  if(!state.routeOptions.length)return;
+  state.routeOptions.forEach(function(o){o.hazards=hazardsOnCoords(o.coords);});
+  state.routeHazards=state.routeOptions[state.selectedRouteIdx]?state.routeOptions[state.selectedRouteIdx].hazards:[];
+  if(!$('dirPanel').classList.contains('hidden'))renderRouteCards();
+}
+function congestionColor(c){
+  return c==='severe'||c==='heavy'?'#d93025':c==='moderate'?'#f9ab00':c==='low'?'#188038':'#1a73e8';
+}
+function drawRoute(opt){
+  if(!map||typeof L==='undefined')return;
+  if(routeLayer)map.removeLayer(routeLayer);
+  routeLayer=L.layerGroup();
+  // doosre raste halke grey
+  state.routeOptions.forEach(function(o,i){
+    if(i!==state.selectedRouteIdx)
+      routeLayer.addLayer(L.polyline(o.coords,{color:'#9aa0a6',weight:5,opacity:.65}).on('click',function(){selectRoute(i,false);}));
+  });
+  // selected: congestion segments ya seedhi neeli line
+  routeLayer.addLayer(L.polyline(opt.coords,{color:'#1557b0',weight:9,opacity:.35}));
+  if(state.trafficColors&&opt.congestion&&opt.congestion.length){
+    var runStart=0;
+    for(var i=1;i<=opt.congestion.length;i++){
+      if(i===opt.congestion.length||opt.congestion[i]!==opt.congestion[runStart]){
+        var seg=opt.coords.slice(runStart,Math.min(i+1,opt.coords.length));
+        if(seg.length>1)routeLayer.addLayer(L.polyline(seg,{color:congestionColor(opt.congestion[runStart]),weight:6,opacity:.95}));
+        runStart=i;
+      }
     }
-
-    .leaflet-popup-content-wrapper {
-      border-radius: 16px;
-      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
-      border: 1px solid #e5e7eb;
+  }else{
+    routeLayer.addLayer(L.polyline(opt.coords,{color:'#1a73e8',weight:6,opacity:.95}));
+  }
+  var a=opt.coords[0],b=opt.coords[opt.coords.length-1];
+  routeLayer.addLayer(L.marker(a,{icon:L.divIcon({className:'',html:'<div class="my-dot" style="background:#5f6368"></div>',iconSize:[18,18],iconAnchor:[9,9]})}));
+  routeLayer.addLayer(L.marker(b,{icon:L.divIcon({className:'',html:'<div class="dest-pin">📍</div>',iconSize:[34,34],iconAnchor:[17,32]})}));
+  routeLayer.addTo(map);
+}
+function renderRouteCards(){
+  var wrap=$('routeCards');
+  if(!state.routeOptions.length){wrap.innerHTML='';$('dirActions').classList.add('hidden');return;}
+  var cleanest=0;
+  state.routeOptions.forEach(function(o,i){if(o.hazards.length<state.routeOptions[cleanest].hazards.length)cleanest=i;});
+  wrap.innerHTML=state.routeOptions.map(function(o,i){
+    var counts={};o.hazards.forEach(function(h){counts[h.category]=(counts[h.category]||0)+1;});
+    var bits=Object.keys(counts).map(function(k){return (CAT_META[k]?CAT_META[k].emoji:'')+' '+counts[k];}).join(' • ');
+    return '<button class="route-card'+(i===state.selectedRouteIdx?' selected':'')+'" data-route="'+i+'">'+
+      '<span class="route-main"><span class="route-time">'+o.min+' min'+(o.traffic?' 🚦':'')+'</span>'+
+      '<span class="route-km">('+o.km.toFixed(1)+' km)</span>'+
+      (i===cleanest&&state.routeOptions.length>1?'<span class="clean-badge">✅ Sab se saaf rasta</span>':'')+'</span>'+
+      '<div class="route-haz'+(o.hazards.length?'':' clear')+'">'+
+      (o.hazards.length?'⚠️ Kul '+o.hazards.length+' khatre: '+bits:'✅ Is raste par koi khadda report nahi')+'</div></button>';
+  }).join('');
+  wrap.querySelectorAll('[data-route]').forEach(function(b){
+    b.addEventListener('click',function(){selectRoute(+b.dataset.route,false);});
+  });
+  $('dirActions').classList.remove('hidden');
+}
+function selectRoute(idx,fit){
+  var opt=state.routeOptions[idx]; if(!opt)return;
+  state.selectedRouteIdx=idx; state.routeCoords=opt.coords; state.routeHazards=opt.hazards;
+  drawRoute(opt); renderRouteCards();
+  if(fit&&map)map.fitBounds(opt.coords,{padding:[46,46]});
+}
+function parseMapboxRoute(r){
+  var coords=r.geometry.coordinates.map(function(c){return[c[1],c[0]];});
+  var leg=(r.legs&&r.legs[0])||{};
+  return {coords:coords,km:r.distance/1000,min:Math.max(1,Math.round(r.duration/60)),
+    hazards:hazardsOnCoords(coords),traffic:state.mode==='car',
+    congestion:(leg.annotation&&leg.annotation.congestion)||null,
+    steps:(leg.steps||[]).map(function(s){return{
+      type:s.maneuver.type,modifier:s.maneuver.modifier||'',instruction:s.maneuver.instruction||'',
+      lat:s.maneuver.location[1],lng:s.maneuver.location[0],distance:s.distance,duration:s.duration,
+      name:s.name||''};})};
+}
+function findRoute(autoSpeak){
+  var p1=state.fromPlace,p2=state.toPlace;
+  if(!p1||!p2)return Promise.resolve(false);
+  $('routeCards').innerHTML='<div style="padding:12px 4px;color:var(--muted);font-size:14px">Raste dhoondh raha hun…</div>';
+  var profile=MODE_PROFILES[state.mode];
+  var mbUrl='https://api.mapbox.com/directions/v5/mapbox/'+profile+'/'+p1.lng+','+p1.lat+';'+p2.lng+','+p2.lat+
+    '?alternatives=true&geometries=geojson&overview=full&steps=true&annotations=congestion,duration&access_token='+MAPBOX_TOKEN;
+  return fetch(mbUrl).then(function(r){return r.ok?r.json():null;}).then(function(data){
+    if(data&&data.routes&&data.routes.length)return data.routes.map(parseMapboxRoute);
+    throw new Error('mapbox');
+  }).catch(function(){
+    // OSRM fallback (traffic nahi, lekin rasta mil jayega)
+    var osrmProfile=state.mode==='walk'?'foot':state.mode==='bike'?'bike':'driving';
+    var url='https://router.project-osrm.org/route/v1/'+osrmProfile+'/'+p1.lng+','+p1.lat+';'+p2.lng+','+p2.lat+'?overview=full&geometries=geojson&alternatives=3&steps=true';
+    return fetch(url).then(function(r){return r.ok?r.json():null;}).then(function(data){
+      if(!data||!data.routes||!data.routes.length)return[];
+      return data.routes.map(function(r){
+        var coords=r.geometry.coordinates.map(function(c){return[c[1],c[0]];});
+        var steps=[];
+        (r.legs||[]).forEach(function(leg){(leg.steps||[]).forEach(function(s){
+          steps.push({type:s.maneuver.type,modifier:s.maneuver.modifier||'',instruction:'',
+            lat:s.maneuver.location[1],lng:s.maneuver.location[0],distance:s.distance,duration:s.duration,name:s.name||''});
+        });});
+        return{coords:coords,km:r.distance/1000,min:Math.max(1,Math.round(r.duration/60)),
+          hazards:hazardsOnCoords(coords),traffic:false,congestion:null,steps:steps};
+      });
+    }).catch(function(){return[];});
+  }).then(function(options){
+    if(!options.length){
+      $('routeCards').innerHTML='<div style="padding:12px 4px;color:#d93025;font-size:14px;font-weight:600">Rasta nahi mila. Internet check kar ke dobara try karo.</div>';
+      return false;
     }
-    .leaflet-container {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #edf1f4;
+    state.routeOptions=options;
+    var best=0;
+    options.forEach(function(o,i){
+      if(o.hazards.length<options[best].hazards.length||
+        (o.hazards.length===options[best].hazards.length&&o.km<options[best].km))best=i;
+    });
+    selectRoute(best,true);
+    if(autoSpeak)speakRouteBriefing();
+    return true;
+  });
+}
+</script>
+<script>
+/* ---------- Turn-by-turn navigation (Urdu) ---------- */
+function stepUrdu(s){
+  var road=s.name?' '+s.name+' par':'';
+  if(s.type==='arrive')return 'Manzil aa gayi hai';
+  if(s.type==='depart')return 'Chalna shuru karo'+road;
+  if(s.type==='roundabout'||s.type==='rotary')return 'Gol chakkar se niklo'+road;
+  if(s.type==='merge')return 'Bari sarak me mil jao'+road;
+  if(s.type==='on ramp')return 'Ramp par charho'+road;
+  if(s.type==='off ramp')return 'Ramp se utro'+road;
+  if(s.type==='fork')return (s.modifier.indexOf('left')>=0?'Baayein':'Daayein')+' wala rasta lo'+road;
+  if(s.type==='end of road')return (s.modifier.indexOf('left')>=0?'Baayein':'Daayein')+' mudo'+road;
+  if(s.modifier==='uturn')return 'U-turn lo'+road;
+  if(s.modifier.indexOf('sharp left')>=0)return 'Tez baayein mudo'+road;
+  if(s.modifier.indexOf('sharp right')>=0)return 'Tez daayein mudo'+road;
+  if(s.modifier.indexOf('slight left')>=0)return 'Halka baayein rakho'+road;
+  if(s.modifier.indexOf('slight right')>=0)return 'Halka daayein rakho'+road;
+  if(s.modifier==='left')return 'Baayein mudo'+road;
+  if(s.modifier==='right')return 'Daayein mudo'+road;
+  return 'Seedha chalo'+road;
+}
+function stepArrow(s){
+  if(s.type==='arrive')return '🏁';
+  if(s.type==='roundabout'||s.type==='rotary')return '🔄';
+  if(s.modifier==='uturn')return '↩️';
+  if(s.modifier.indexOf('left')>=0)return '⬅️';
+  if(s.modifier.indexOf('right')>=0)return '➡️';
+  return '⬆️';
+}
+function startNavigation(){
+  var opt=state.routeOptions[state.selectedRouteIdx];
+  if(!opt||!opt.steps||!opt.steps.length){ showBanner('Navigation nahi chal sakti','Is raste ke steps nahi mile. Route dobara banao.','#d93025'); return; }
+  state.nav={active:true,steps:opt.steps,stepIdx:0,announced:-1,rerouting:false,lastReroute:0};
+  $('dirPanel').classList.add('hidden');
+  $('navBar').classList.remove('hidden'); $('navBottom').classList.remove('hidden');
+  $('topBar').classList.add('hidden'); $('chips').classList.add('hidden');
+  $('reportFab').classList.add('hidden'); closeSheet();
+  startGpsWatch(); startJoltDetect();
+  speakRouteBriefing();
+  updateNavUI();
+  if(map&&state.lastGps)map.setView([state.lastGps.lat,state.lastGps.lng],17);
+}
+function exitNavigation(silent){
+  state.nav.active=false;
+  $('navBar').classList.add('hidden'); $('navBottom').classList.add('hidden');
+  $('topBar').classList.remove('hidden'); $('chips').classList.remove('hidden');
+  $('reportFab').classList.remove('hidden'); closeSheet();
+  if(!silent)speakUrdu('Navigation band kar di hai.');
+}
+function remainingNav(){
+  var steps=state.nav.steps,idx=state.nav.stepIdx;
+  var dist=0,dur=0;
+  for(var i=idx;i<steps.length;i++){dist+=steps[i].distance||0;dur+=steps[i].duration||0;}
+  if(state.lastGps&&steps[idx]){
+    var toStep=haversineM(state.lastGps.lat,state.lastGps.lng,steps[idx].lat,steps[idx].lng);
+    dist=Math.max(0,dist-(steps[idx].distance||0)+Math.min(toStep,steps[idx].distance||toStep));
+  }
+  return{dist:dist,min:Math.max(1,Math.round(dur/60))};
+}
+function updateNavUI(){
+  var steps=state.nav.steps,idx=state.nav.stepIdx;
+  var cur=steps[idx],next=steps[idx+1];
+  if(!cur)return;
+  $('navArrow').textContent=stepArrow(cur);
+  $('navStepText').textContent=stepUrdu(cur);
+  var d=state.lastGps?haversineM(state.lastGps.lat,state.lastGps.lng,cur.lat,cur.lng):cur.distance;
+  $('navStepDist').textContent=cur.type==='arrive'?'':fmtDist(d)+' baad';
+  $('navNext').textContent=next?'Phir: '+stepUrdu(next):'';
+  var rem=remainingNav();
+  $('navRemain').textContent=rem.min+' min';
+  $('navRemainSub').textContent=fmtDist(rem.dist)+' baqi';
+}
+function navOnGps(lat,lng){
+  if(!state.nav.active)return;
+  var steps=state.nav.steps,idx=state.nav.stepIdx,cur=steps[idx];
+  if(!cur)return;
+  var d=haversineM(lat,lng,cur.lat,cur.lng);
+  // step ke qareeb pohncho to agla step, awaz pehle
+  if(cur.type!=='arrive'&&d<35&&idx<steps.length-1){
+    state.nav.stepIdx++;
+    var ns=steps[state.nav.stepIdx];
+    if(state.nav.announced!==state.nav.stepIdx){ state.nav.announced=state.nav.stepIdx; speakUrdu(stepUrdu(ns)); }
+  }else if(cur.type!=='arrive'&&d<220&&state.nav.announced!==idx){
+    state.nav.announced=idx;
+    speakUrdu(fmtDist(d)+' baad, '+stepUrdu(cur));
+  }
+  if(cur.type==='arrive'&&d<40){
+    speakUrdu('Manzil aa gayi hai. Safar mukammal.');
+    showBanner('🏁 Manzil aa gayi','Safar mukammal ho gaya.','#188038');
+    exitNavigation(true); return;
+  }
+  // route se bhatakna: 60m se zyada door to reroute
+  var minD=1e12,coords=state.routeCoords;
+  for(var i=0;i<coords.length;i+=2){var dd=haversineM(lat,lng,coords[i][0],coords[i][1]);if(dd<minD)minD=dd;}
+  var now=Date.now();
+  if(minD>60&&!state.nav.rerouting&&now-state.nav.lastReroute>15000&&state.toPlace){
+    state.nav.rerouting=true; state.nav.lastReroute=now;
+    speakUrdu('Raste se hat gaye ho. Naya rasta bana raha hun.');
+    state.fromPlace={lat:lat,lng:lng,name:'Meri location'};
+    findRoute(false).then(function(ok){
+      state.nav.rerouting=false;
+      if(ok){ var opt=state.routeOptions[state.selectedRouteIdx];
+        state.nav.steps=opt.steps||[]; state.nav.stepIdx=0; state.nav.announced=-1; updateNavUI(); }
+    });
+  }
+  updateNavUI();
+  if(map)map.panTo([lat,lng],{animate:true});
+}
+function showSteps(){
+  var steps=state.nav.steps,idx=state.nav.stepIdx;
+  openSheet('<div class="sheet-title">Saray steps</div><div id="stepsList">'+
+    steps.map(function(s,i){
+      return '<div class="step-row'+(i<idx?' done':i===idx?' current':'')+'"><span class="step-arrow">'+stepArrow(s)+'</span>'+
+        '<span>'+esc(stepUrdu(s))+'</span><span class="step-dist">'+fmtDist(s.distance||0)+'</span></div>';
+    }).join('')+'</div>');
+}
+
+/* ---------- GPS + proximity ---------- */
+function checkProximity(lat,lng){
+  state.hazards.filter(isActiveHazard).forEach(function(h){
+    var dist=haversineM(lat,lng,h.lat,h.lng);
+    if(dist>400){state.warnedIds.delete(h.id);return;}
+    if(state.warnedIds.has(h.id))return;
+    if(dist<=160&&dist>25){ state.warnedIds.add(h.id); announceHazard(h,dist);
+      showBanner('⚠️ Aage khadda hai',h.landmark+' — '+fmtDist(dist)+' door. Speed kam karo.','#d93025'); }
+  });
+}
+function startGpsWatch(){
+  if(!('geolocation' in navigator)){ gpsChip('err','GPS support nahi'); return; }
+  if(state.watchId!==null)return;
+  state.watchId=navigator.geolocation.watchPosition(function(pos){
+    var first=!state.lastGps;
+    state.lastGps={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    state.speedKmh=pos.coords.speed&&pos.coords.speed>0?pos.coords.speed*3.6:0;
+    gpsChip('ok','GPS mil gaya'+(state.speedKmh>3?' • '+Math.round(state.speedKmh)+' km/h':''));
+    renderMyLocation();
+    checkProximity(pos.coords.latitude,pos.coords.longitude);
+    navOnGps(pos.coords.latitude,pos.coords.longitude);
+    if(first&&map)map.setView([state.lastGps.lat,state.lastGps.lng],16);
+  },function(err){
+    state.watchId=null;
+    gpsChip('err',err.code===1?'Location ki ijazat do':'GPS nahi mil raha');
+  },{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function gpsChip(cls,text){
+  var c=$('gpsChip'); c.className=cls==='ok'?'ok':cls==='err'?'err':'';
+  c.id='gpsChip'; $('gpsChipText').textContent=text;
+}
+
+/* ---------- Accelerometer jolt auto-detect ---------- */
+function startJoltDetect(){
+  if(state.motionHandler)return;
+  function attach(){
+    if(typeof DeviceMotionEvent==='undefined')return;
+    var base=9.8;
+    state.motionHandler=function(ev){
+      var acc=ev.accelerationIncludingGravity||ev.acceleration;
+      if(!acc||acc.x===null)return;
+      var mag=Math.sqrt((acc.x||0)*(acc.x||0)+(acc.y||0)*(acc.y||0)+(acc.z||0)*(acc.z||0));
+      base=base*0.92+mag*0.08;
+      var jolt=Math.abs(mag-base),peak=jolt+9.8,now=Date.now();
+      if(jolt>state.sensitivity&&now-state.lastTriggerAt>=COOLDOWN_MS){
+        state.lastTriggerAt=now;
+        var sev=peak>=26?'severe':peak>=17?'major':'minor';
+        var lat=state.lastGps?state.lastGps.lat:(map?map.getCenter().lat:24.889);
+        var lng=state.lastGps?state.lastGps.lng:(map?map.getCenter().lng:67.088);
+        var h={id:'hz_'+now,severity:sev,lat:lat,lng:lng,city:'Karachi',category:'khadda',
+          note:'Jhatke se auto-detect hua',landmark:state.lastGps?'Live GPS Spot':'Auto-Detected Bump',
+          votes:1,fixedVotes:0,downVotes:0,createdAt:now,
+          time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+        state.hazards.push(h); persist(); pushToLive(h); renderHazards(); refreshRouteHazards();
+        announceHazard(h,0);
+        showBanner('🕳️ Khadda auto-mark ho gaya','Jhatka mehsoos hua, jagah map par lag gayi.','#d93025');
+      }
+    };
+    window.addEventListener('devicemotion',state.motionHandler);
+  }
+  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted')attach();}).catch(function(){});
+  }else attach();
+}
+function stopJoltDetect(){
+  if(state.motionHandler){window.removeEventListener('devicemotion',state.motionHandler);state.motionHandler=null;}
+}
+function sensLabel(v){return v<=9?'Halka jhatka bhi pakrega ('+v+')':v<=15?'Normal ('+v+')':'Sirf zor ka jhatka ('+v+')';}
+
+/* ---------- Compass ---------- */
+function setupCompass(){
+  var btn=$('compassFab');
+  btn.addEventListener('click',function(){
+    if(map)map.setView(map.getCenter(),map.getZoom()); // Leaflet me rotation nahi, north hamesha upar
+    showBanner('🧭 North upar hai','Map hamesha north ki taraf rehta hai.','#1a73e8');
+  });
+  if(window.DeviceOrientationEvent){
+    window.addEventListener('deviceorientationabsolute',function(e){
+      if(e.alpha!==null&&e.alpha!==undefined){
+        btn.style.transform='rotate('+Math.round(e.alpha)+'deg)';
+      }
+    },true);
+  }
+}
+</script>
+<script>
+/* ---------- Menu / bindings / init ---------- */
+function openMenu(){ $('sideMenu').classList.add('open'); $('menuScrim').classList.remove('hidden'); }
+function closeMenu(){ $('sideMenu').classList.remove('open'); $('menuScrim').classList.add('hidden'); }
+function listSheet(title,items,emptyMsg){
+  if(!items.length){ openSheet('<div class="sheet-title">'+title+'</div><div class="sheet-sub">'+emptyMsg+'</div>'); return; }
+  openSheet('<div class="sheet-title">'+title+'</div>'+
+    items.map(function(p,i){
+      var d=state.lastGps?haversineM(state.lastGps.lat,state.lastGps.lng,p.lat,p.lng):null;
+      return '<button class="place-row" data-list="'+i+'"><span class="place-ico">📍</span>'+
+        '<span style="min-width:0"><div class="place-name">'+esc(p.name)+'</div></span>'+
+        (d!==null?'<span class="place-dist">'+fmtDist(d)+'</span>':'')+'</button>';
+    }).join(''));
+  document.querySelectorAll('[data-list]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=items[+b.dataset.list];
+      if(map)map.setView([p.lat,p.lng],16);
+      openPlaceSheet(p);
+    });
+  });
+}
+function bindAll(){
+  $('menuBtn').addEventListener('click',openMenu);
+  $('menuScrim').addEventListener('click',closeMenu);
+  $('dirBtn').addEventListener('click',function(){openDirections(null,null);});
+  $('dirBack').addEventListener('click',closeDirections);
+  $('menuSaved').addEventListener('click',function(){closeMenu();listSheet('⭐ Saved jagahen',state.saved,'Abhi koi jagah save nahi. Jagah khol kar ☆ Save dabao.');});
+  $('menuRecent').addEventListener('click',function(){closeMenu();listSheet('🕐 Recent searches',state.recents,'Abhi koi search nahi hui.');});
+  $('menuReport').addEventListener('click',function(){closeMenu();state.reportCoords=null;openReportModal(null);});
+  $('menuDirections').addEventListener('click',function(){closeMenu();openDirections(null,null);});
+  document.querySelectorAll('[data-theme-opt]').forEach(function(b){
+    b.addEventListener('click',function(){state.theme=b.dataset.themeOpt;applyTheme();persist();});
+  });
+  document.querySelectorAll('[data-layer-opt]').forEach(function(b){
+    b.addEventListener('click',function(){setLayer(b.dataset.layerOpt);});
+  });
+  document.querySelectorAll('[data-layer]').forEach(function(b){
+    b.addEventListener('click',function(){setLayer(b.dataset.layer);});
+  });
+  $('layersFab').addEventListener('click',function(e){
+    e.stopPropagation(); $('layersPop').classList.toggle('hidden');
+  });
+  document.addEventListener('click',function(e){
+    if(!$('layersPop').contains(e.target)&&e.target.id!=='layersFab')$('layersPop').classList.add('hidden');
+  });
+  var tt=$('trafficToggle'); tt.classList.toggle('on',state.trafficColors);
+  tt.addEventListener('click',function(){
+    state.trafficColors=!state.trafficColors; tt.classList.toggle('on',state.trafficColors); persist();
+    var opt=state.routeOptions[state.selectedRouteIdx]; if(opt)drawRoute(opt);
+  });
+  var ht=$('hazardToggle'); ht.classList.toggle('on',state.showHazards);
+  ht.addEventListener('click',function(){
+    state.showHazards=!state.showHazards; ht.classList.toggle('on',state.showHazards); persist(); renderHazards();
+  });
+  $('locFab').addEventListener('click',function(){
+    startGpsWatch();
+    if(state.lastGps&&map){map.setView([state.lastGps.lat,state.lastGps.lng],16);return;}
+    if('geolocation' in navigator){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        state.lastGps={lat:pos.coords.latitude,lng:pos.coords.longitude};
+        renderMyLocation(); if(map)map.setView([state.lastGps.lat,state.lastGps.lng],16);
+      },function(){showBanner('Location nahi mili','Phone ki Location on karo aur ijazat do.','#d93025');});
     }
-
-    @keyframes toastInOut {
-      0% { transform: translate(-50%, -12px) scale(0.95); opacity: 0; }
-      10% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-      88% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -8px) scale(0.97); opacity: 0; }
-    }
-    .toast-anim { animation: toastInOut 3.4s ease forwards; }
-
-    @keyframes subtleShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-4px); }
-      40% { transform: translateX(4px); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
-    }
-    .shake-now { animation: subtleShake 0.34s ease; }
-  </style>
-<style>
-html,body{height:100%;margin:0;padding:0;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-#appWrap{position:fixed;inset:0;z-index:500;width:100%;max-width:512px;margin:0 auto;display:flex;flex-direction:column;padding:12px 14px 16px;gap:10px;pointer-events:none;box-sizing:border-box}
-#appWrap>*{pointer-events:auto}
-#appWrap header{background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.14);padding:8px 12px}
-#mapWrap{position:fixed;inset:0;z-index:0}
-#appWrap>*:not(#mapWrap){position:relative;z-index:600}
-#rideMap{position:fixed;inset:0;width:100%;height:100%;z-index:1;background:#e8eef2}
-.leaflet-container{width:100%;height:100%}
-</style>
-</head>
-<body class="overflow-hidden">
-
-  <!-- Proximity / Urdu Announcement Banner Toast -->
-  <div id="alertToast" class="hidden fixed top-3 left-1/2 z-[1000] w-[92%] max-w-md pointer-events-none">
-    <div id="alertToastCard" class="rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-2xl border border-slate-700 flex items-center gap-3 toast-anim">
-      <div id="alertToastDot" class="w-9 h-9 rounded-full flex items-center justify-center font-black text-base shrink-0 bg-red-600">!</div>
-      <div class="min-w-0 flex-1">
-        <div id="alertToastTitle" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Route Alert</div>
-        <div id="alertToastMsg" class="text-xs font-bold leading-snug text-white mt-0.5">Aage 100m par bada khadda hai</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Clean Mobile-First Container -->
-  <div id="appWrap" class="fixed inset-0 z-[500] w-full max-w-lg mx-auto flex flex-col px-3.5 sm:px-4 pt-3 pb-4 gap-2.5 pointer-events-none">
-
-    <!-- Minimal Header -->
-    <header class="pointer-events-auto flex items-center justify-between gap-2 bg-white/95 backdrop-blur rounded-2xl border border-slate-200/80 shadow-md px-3 py-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-sm shrink-0">🕳️</div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-[17px] font-extrabold tracking-tight text-slate-900 truncate">Khadda Map</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">Verified</span>
-          </div>
-          <p id="statusSubtitle" class="text-[11px] text-slate-500 truncate">OpenStreetMap + OSRM • Community Consensus</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="muteBtn" type="button" title="Toggle Voice Alerts" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm transition">
-          <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
-        </button>
-        <button id="openVoiceBtn" type="button" title="Voice & Sensor Settings" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm transition">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-        </button>
-        <button id="openInstallBtn" type="button" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-800 shadow-sm flex items-center gap-1 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Install</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Original Clean 3 KPI Cards -->
-    <div class="pointer-events-auto grid grid-cols-3 gap-2">
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
-        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Distance</div>
-        <div class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5"><span id="kpiDistance">0.0</span> <span class="text-[11px] font-bold text-slate-500">km</span></div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
-        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Duration</div>
-        <div id="kpiDuration" class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5">00:00</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2">
-        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">On Route</div>
-        <div class="text-[18px] font-extrabold text-slate-900 tabular leading-tight mt-0.5"><span id="kpiHazards">0</span> <span class="text-[10px] font-bold text-emerald-700" id="kpiVerifiedSub">(0✓)</span></div>
-      </div>
-    </div>
-
-    <!-- Clean Open-Source A → B Route Planner (Nominatim + OSRM) -->
-    <div class="pointer-events-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm p-2.5 flex flex-col gap-2">
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
-        <div class="sm:col-span-5 relative">
-          <input id="fromInput" type="text" value="Nursery Shahrah-e-Faisal" placeholder="From (Start point) — jagah likho" autocomplete="off" class="w-full h-9 rounded-xl bg-slate-50 border border-slate-200 pl-3 pr-[4.2rem] text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900" />
-          <button id="fromMyLocBtn" type="button" title="Meri location" style="position:absolute;right:34px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:13px;cursor:pointer;">◎</button>
-          <button id="fromPinBtn" type="button" title="Map par pin lagao" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:13px;cursor:pointer;">📍</button>
-          <div id="fromSuggest" style="display:none;position:absolute;left:0;right:0;top:40px;z-index:1200;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.18);overflow:hidden;"></div>
-        </div>
-        <div class="sm:col-span-5 relative">
-          <input id="toInput" type="text" value="University Road" placeholder="To (Destination) — jagah likho" autocomplete="off" class="w-full h-9 rounded-xl bg-slate-50 border border-slate-200 pl-3 pr-10 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900" />
-          <button id="toPinBtn" type="button" title="Map par pin lagao" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:13px;cursor:pointer;">📍</button>
-          <div id="toSuggest" style="display:none;position:absolute;left:0;right:0;top:40px;z-index:1200;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.18);overflow:hidden;"></div>
-        </div>
-        <button id="findRouteBtn" type="button" class="sm:col-span-2 h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
-          <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-          <span>Route</span>
-        </button>
-      </div>
-
-      <div id="routeAlertStrip" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-        <span id="routeAlertText" class="font-semibold text-amber-950 truncate">Checking hazards on your route...</span>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="toggleNotesBtn" type="button" class="font-bold text-amber-900 underline">Notes</button>
-          <button id="speakBriefingBtn" type="button" class="font-bold text-slate-900 underline">Suno</button>
-        </div>
-      </div>
-      <div id="routeCards" style="display:none;gap:6px;"></div>
-      <div id="routeNotesPanel" class="hidden max-h-40 overflow-y-auto space-y-1.5 pt-1 border-t border-slate-100"></div>
-    </div>
-
-    <!-- Main Clean Light Street Map -->
-    <div id="mapWrap" class="fixed inset-0 z-[1] overflow-hidden pointer-events-auto">
-      <div id="rideMap" class="w-full h-full z-10"></div>
-
-      <!-- Top-left Compact Bill / Trust Pill -->
-      <div class="absolute bottom-44 left-3 z-[400] bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-md px-3 py-1.5 flex items-center gap-2">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Bill</span>
-        <span class="text-xs font-black text-slate-900 tabular">Rs. <span id="liveBillEl">0</span></span>
-      </div>
-
-      <!-- Top-right Legend Pill -->
-      <div class="absolute bottom-[13.5rem] right-4 z-[400] bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-sm px-2.5 py-1 flex items-center gap-2 text-[10px] font-bold text-slate-600">
-        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> 5+ Votes ✓</span>
-      </div>
-
-      <!-- Bottom-right Map Controls -->
-      <div class="absolute bottom-56 left-3 z-[400] flex flex-col gap-1.5">
-        <button id="centerBtn" type="button" title="Fit Route" class="w-9 h-9 rounded-xl bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:bg-slate-50">
-          <i data-lucide="crosshair" class="w-4 h-4"></i>
-        </button>
-        <button id="simAlertBtn" type="button" title="Test 100m Proximity Urdu Alert" class="px-2.5 h-8 rounded-xl bg-slate-900/95 text-white border border-slate-700 shadow-md text-[10px] font-bold hover:bg-slate-800 whitespace-nowrap">
-          Test 100m
-        </button>
-      </div>
-    </div>
-
-    <div class="flex-1"></div>
-    <!-- Quick Mark / Report Hazard Strip (creates new community pin) -->
-    <div class="pointer-events-auto grid grid-cols-3 gap-2">
-      <button data-report="minor" type="button" class="report-btn bg-white rounded-2xl border border-amber-200 hover:border-amber-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
-        <span class="flex items-center gap-1.5 min-w-0">
-          <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
-          <span class="text-xs font-bold text-slate-800 truncate">Minor</span>
-        </span>
-        <span class="text-[10px] font-bold text-amber-700 tabular shrink-0">+Mark</span>
-      </button>
-      <button data-report="major" type="button" class="report-btn bg-white rounded-2xl border border-orange-200 hover:border-orange-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
-        <span class="flex items-center gap-1.5 min-w-0">
-          <span class="w-5 h-5 rounded-full bg-orange-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
-          <span class="text-xs font-bold text-slate-800 truncate">Major</span>
-        </span>
-        <span class="text-[10px] font-bold text-orange-700 tabular shrink-0">+Mark</span>
-      </button>
-      <button data-report="severe" type="button" class="report-btn bg-white rounded-2xl border border-red-200 hover:border-red-400 active:scale-[0.98] py-2 px-2.5 shadow-sm flex items-center justify-between gap-1 transition">
-        <span class="flex items-center gap-1.5 min-w-0">
-          <span class="w-5 h-5 rounded-full bg-red-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">!</span>
-          <span class="text-xs font-bold text-slate-800 truncate">Severe</span>
-        </span>
-        <span class="text-[10px] font-bold text-red-700 tabular shrink-0">+Mark</span>
-      </button>
-    </div>
-
-    <!-- Bottom Primary Action Dock -->
-    <div class="pointer-events-auto grid grid-cols-12 gap-2">
-      <button id="startRideBtn" type="button" class="col-span-8 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
-        <i id="startRideIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
-        <span id="startRideLabel">Start Ride + Briefing</span>
-      </button>
-      <button id="openBillBtn" type="button" class="col-span-4 h-12 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 text-slate-900 font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
-        <i data-lucide="receipt" class="w-4 h-4"></i>
-        <span>Bill</span>
-      </button>
-    </div>
-    <!-- Google Maps style FABs -->
-    <div class="fixed right-4 bottom-40 z-[600] flex flex-col gap-2.5 pointer-events-auto">
-      <button id="markFab" type="button" title="Khadda mark karo" class="w-14 h-14 rounded-full bg-red-600 text-white text-3xl font-extrabold shadow-xl flex items-center justify-center active:scale-95 transition">+</button>
-      <button id="locFab" type="button" title="Meri location" class="w-14 h-14 rounded-full bg-white text-slate-800 text-2xl shadow-xl border border-slate-200 flex items-center justify-center active:scale-95 transition">◎</button>
-    </div>
-
-  </div>
-
-  <!-- ================= MODAL: REPORT HAZARD WITH LANDMARK ================= -->
-  <div id="reportModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Khadda / Hazard Mark Karein</h2>
-          <p class="text-[11px] text-slate-500">Landmark likhein taake Urdu voice announcement mein wahi jagah boli jaye</p>
-        </div>
-        <button id="closeReportBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Hazard Type</label>
-          <select id="reportCategorySelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-900">
-            <option value="khadda">🕳️ Khadda (Pothole)</option>
-            <option value="gutter">🚨 Khula Gutter</option>
-            <option value="water">💧 Paani Khara</option>
-            <option value="construction">🚧 Road Khudai</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">City</label>
-          <select id="reportCitySelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-slate-900">
-            <option value="Karachi">Karachi</option>
-            <option value="Hyderabad">Hyderabad</option>
-            <option value="Lahore">Lahore</option>
-            <option value="Islamabad">Islamabad</option>
-            <option value="Rawalpindi">Rawalpindi</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1">Exact Jagah / Landmark</label>
-        <input id="reportLandmarkInput" type="text" placeholder="e.g. Karsaz Pull ke upar, Expo signal, Nursery bus stop" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1">Serious Warning Note (Optional)</label>
-        <input id="reportNoteInput" type="text" placeholder="e.g. Raat ko nazar nahi aata, left lane avoid karein" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900" />
-      </div>
-      <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200 text-xs">
-        <span class="font-semibold text-slate-600">Severity: <strong id="reportSevBadge" class="text-slate-900">Major</strong></span>
-        <span class="text-[10px] font-mono text-slate-500">1/5 Votes (Pending Verify)</span>
-      </div>
-      <button id="confirmReportBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Mark on Community Map</button>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: VOICE & SENSOR SETTINGS ================= -->
-  <div id="voiceModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Voice Alerts & Sensor</h2>
-          <p class="text-[11px] text-slate-500">Serious Urdu (default) ya Funny Meme Mode — 17 awazein, Jiyee Bhuttooo sab se zyada</p>
-        </div>
-        <button id="closeVoiceBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-3.5">
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3">
-          <div>
-            <div class="text-xs font-bold text-slate-900">Voice Style</div>
-            <div class="text-[11px] text-slate-500">Serious Urdu ya Funny mode (meme awazein)</div>
-          </div>
-          <button id="voiceStyleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Safety Urdu</button>
-        </div>
-
-        <div id="voiceCardsWrap" class="space-y-2.5"></div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
-          <div>
-            <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
-              <span>Jhatka Sensitivity (6 halka — 22 sirf zor ka)</span>
-              <span id="sensText" class="text-orange-600">Normal (12)</span>
-            </div>
-            <input id="sensSlider" type="range" min="6" max="22" step="1" value="12" class="w-full accent-slate-900 cursor-pointer" />
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-            <div>
-              <div class="text-xs font-bold text-slate-800">Min Speed Filter (10 km/h)</div>
-              <div class="text-[10px] text-slate-500">Khari bike par false trigger rokta hai</div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="speedFilterChk" type="checkbox" class="sr-only peer" />
-              <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-slate-900 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: BILL / CHALLAN ================= -->
-  <div id="billModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Khadda Map Bill</h2>
-          <p class="text-[11px] text-slate-500" id="billMetaText">Invoice ID: KM-0000</p>
-        </div>
-        <button id="closeBillBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-3.5">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-600">Minor (<span id="bMinorCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 50)</span>
-            <span id="bMinorTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Major (<span id="bMajorCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 200)</span>
-            <span id="bMajorTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Severe (<span id="bSevereCnt" class="font-bold text-slate-900 tabular">0</span> × Rs. 500)</span>
-            <span id="bSevereTot" class="font-bold text-slate-900 tabular">Rs. 0</span>
-          </div>
-          <div id="bSurchargeRow" class="hidden flex justify-between text-red-600 font-bold">
-            <span>Bad Road Surcharge</span>
-            <span class="tabular">Rs. 300</span>
-          </div>
-          <div class="pt-2.5 border-t border-dashed border-slate-300 flex items-baseline justify-between">
-            <span class="font-extrabold text-slate-900">Estimated Road Tax Claim</span>
-            <span class="text-2xl font-black text-slate-900 tabular">Rs. <span id="bGrandTot">0</span></span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button id="downloadPngBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            Download PNG
-          </button>
-          <button id="copyTextBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            Copy Report
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <a id="gmapsLink" href="https://www.google.com/maps?q=24.890,67.088" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            Open in G-Maps
-          </a>
-          <button id="resetHazardsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            Reset Demo
-          </button>
-        </div>
-        <div id="billToast" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: INSTALL PWA ================= -->
-  <div id="installModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-5">
-      <div class="flex items-start justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-black flex items-center justify-center text-sm">🕳️</div>
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">Install Khadda Map</h3>
-            <p class="text-[11px] text-slate-500">Mobile par App ki tarah install karein</p>
-          </div>
-        </div>
-        <button id="closeInstallBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="nativeInstallWrap" class="hidden mb-3">
-        <button id="nativeInstallBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">Install App (One Tap)</button>
-      </div>
-      <div class="space-y-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
-        <div>
-          <div class="font-bold text-slate-900">Android (Chrome)</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Menu (⋮) → <strong>Add to Home screen</strong> / <strong>Install app</strong></div>
-        </div>
-        <div class="pt-2 border-t border-slate-200">
-          <div class="font-bold text-slate-900">iPhone (Safari)</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Share (□↑) → <strong>Add to Home Screen</strong></div>
-        </div>
-      </div>
-      <button id="okInstallBtn" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Done</button>
-    </div>
-  </div>
-
-  <canvas id="exportCanvas" width="720" height="880" class="hidden"></canvas>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const LEVELS = {
-        minor: { label: 'Minor', ur: 'chhota', price: 50, pinClass: 'sg-pin-minor', dotColor: '#f59e0b' },
-        major: { label: 'Major', ur: 'bada', price: 200, pinClass: 'sg-pin-major', dotColor: '#ea580c' },
-        severe: { label: 'Severe', ur: 'bahut bada khatarnak', price: 500, pinClass: 'sg-pin-severe', dotColor: '#dc2626' }
-      };
-      const VERIFY_THRESHOLD = 5;
-      const FIXED_THRESHOLD = 3;
-      const SURCHARGE = 300;
-      const COOLDOWN_MS = 2500;
-      function sensLabel(v){ return v<=9 ? 'Halka jhatka bhi ('+v+')' : v<=15 ? 'Normal ('+v+')' : 'Sirf zor ka jhatka ('+v+')'; }
-      const MEMES = [
-        {t:"Arre bawa!", p:1.3, r:1.05},
-        {t:"Teri maa ka… khadda!", p:0.9, r:1.1},
-        {t:"Bhaag bsdk, khadda aa gaya!", p:1.2, r:1.2},
-        {t:"Daya, pata lagao! Ye khadda kis ne banaya?", p:0.8, r:0.95},
-        {t:"Paisa hi paisa hoga!", p:1.1, r:1.0},
-        {t:"Kya gunda banega re tu!", p:0.85, r:0.9},
-        {t:"Arre ruk ruk ruk, meri kamar!", p:1.25, r:1.15},
-        {t:"Ye khadda hai ya swimming pool?", p:1.0, r:1.0},
-        {t:"Sarkar so rahi hai kya?", p:0.95, r:0.95},
-        {t:"Oh bhai, maaro mujhe maaro!", p:1.2, r:1.1},
-        {t:"Khatam! Tata, bye bye!", p:1.15, r:1.1},
-        {t:"Abhi to party shuru hui hai!", p:1.1, r:1.05},
-        {t:"Meri gaadi ka satyanaas ho gaya!", p:0.9, r:1.05},
-        {t:"Khadda number ek, gaadi number zero!", p:1.0, r:1.05},
-        {t:"Ye to trailer tha, picture abhi baaki hai!", p:0.9, r:0.95},
-        {t:"Aye haye, nuksaan ho gaya!", p:1.2, r:1.1},
-        {t:"Jiyee Bhuttooo!", p:1.25, r:1.0, w:6}
-      ];
-      let memeIdx = -1;
-      function pickMeme(){
-        const bag=[]; MEMES.forEach(m=>{ for(let i=0;i<(m.w||1);i++) bag.push(m); });
-        let line; do{ line=bag[Math.floor(Math.random()*bag.length)]; }while(MEMES.indexOf(line)===memeIdx && Math.random()<0.7);
-        memeIdx=MEMES.indexOf(line); return line;
-      }
-      const CAT_DAYS = { khadda:0, gutter:7, water:1, construction:7 };
-      function isActiveHazard(h){
-        if (h.fixedVotes >= FIXED_THRESHOLD) return false;
-        const days = CAT_DAYS[h.category] || 0;
-        if (days && h.createdAt && Date.now()-h.createdAt > days*24*3600*1000) return false;
-        return true;
-      }
-
-      // Local Karachi landmark fallback (if Nominatim rate-limits)
-      const KARACHI_PLACES = {
-        'nursery shahrah-e-faisal': { lat: 24.8732, lng: 67.0748, name: 'Nursery, Shahrah-e-Faisal' },
-        'nursery': { lat: 24.8732, lng: 67.0748, name: 'Nursery, Shahrah-e-Faisal' },
-        'karsaz': { lat: 24.8794, lng: 67.0865, name: 'Karsaz Bridge' },
-        'university road': { lat: 24.9089, lng: 67.0935, name: 'University Road' },
-        'expo': { lat: 24.9018, lng: 67.0836, name: 'Expo Centre' },
-        'saddar': { lat: 24.8568, lng: 67.0195, name: 'Saddar Karachi' },
-        'landhi': { lat: 24.8412, lng: 67.1976, name: 'Landhi Industrial Area' },
-        'korangi': { lat: 24.8351, lng: 67.1251, name: 'Korangi Crossing' },
-        'gulshan': { lat: 24.9207, lng: 67.0933, name: 'Gulshan-e-Iqbal' },
-        'clifton': { lat: 24.8138, lng: 67.0300, name: 'Clifton Karachi' },
-        'drigh road': { lat: 24.8842, lng: 67.0972, name: 'Drigh Road' }
-      };
-
-      function shortHash(seed) {
-        let h = 2166136261;
-        const s = String(seed);
-        for (let i = 0; i < s.length; i++) {
-          h ^= s.charCodeAt(i);
-          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-        }
-        return (h >>> 0).toString(16).padStart(8, '0');
-      }
-
-      const CAT_META = {
-        khadda: { label: 'Khadda', emoji: '🕳️' },
-        gutter: { label: 'Khula Gutter', emoji: '🚨' },
-        water: { label: 'Paani Khara', emoji: '💧' },
-        construction: { label: 'Road Khudai', emoji: '🚧' }
-      };
-
-      function getDeviceHash() {
-        try {
-          let id = localStorage.getItem('sg_device_hash');
-          if (!id) {
-            id = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-            localStorage.setItem('sg_device_hash', id);
-          }
-          return id;
-        } catch (e) { return 'dev_temp'; }
-      }
-
-      const DEFAULT_HAZARDS = [
-        { id: 'hz_1', severity: 'minor', lat: 24.8732, lng: 67.0748, category: 'khadda', note: 'Left lane par lagatar chhote khadde', landmark: 'Nursery Bus Stop', votes: 2, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_1_24.8732'), gForce: 1.4, time: 'Community' },
-        { id: 'hz_2', severity: 'major', lat: 24.8794, lng: 67.0865, category: 'khadda', note: 'Pull ke joint ke paas gehra khadda — bike slow rakhein', landmark: 'Karsaz Pull ke upar', votes: 5, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_2_24.8794'), gForce: 2.5, time: 'Community' },
-        { id: 'hz_3', severity: 'minor', lat: 24.8842, lng: 67.0972, category: 'water', note: 'Paani khara hone se khadda chhupa hua hai', landmark: 'Drigh Road Service Lane', votes: 1, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_3_24.8842'), gForce: 1.5, time: 'Community' },
-        { id: 'hz_4', severity: 'severe', lat: 24.8925, lng: 67.0912, category: 'gutter', note: 'Khula gutter / manhole — raat ko intehai khatarnak', landmark: 'Stadium Road Junction', votes: 7, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_4_24.8925'), gForce: 3.8, time: 'Community' },
-        { id: 'hz_5', severity: 'major', lat: 24.9018, lng: 67.0836, category: 'construction', note: 'Road khudai aur mitti — slip hone ka khatra', landmark: 'Expo Centre Signal', votes: 4, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_5_24.9018'), gForce: 2.7, time: 'Community' },
-        { id: 'hz_6', severity: 'minor', lat: 24.9089, lng: 67.0935, category: 'khadda', note: 'Uneven patch near U-turn', landmark: 'University Road Track', votes: 3, fixedVotes: 0, voted: false, fixedVoted: false, tx: shortHash('hz_6_24.9089'), gForce: 1.6, time: 'Community' }
-      ];
-
-      const state = {
-        riding: false,
-        muted: false,
-        voiceStyle: 'safety', // 'safety' (Urdu warnings) | 'meme'
-        sensitivity: 12,
-        speedFilter: false,
-        startTime: null,
-        durationTimer: null,
-        routeDistanceKm: 0,
-        routeEtaMin: 0,
-        routeCoords: [],
-        hazards: JSON.parse(JSON.stringify(DEFAULT_HAZARDS)),
-        routeHazards: [],
-        warnedIds: new Set(),
-        lastGps: null,
-        speedKmh: 0,
-        lastTriggerAt: 0,
-        pendingReportSev: 'major',
-        invoiceId: 'KM-' + Math.floor(1000 + Math.random() * 9000),
-        customAudioUrls: { minor: null, major: null, severe: null },
-        customAudioNames: { minor: '', major: '', severe: '' },
-        watchId: null,
-        motionHandler: null,
-        audioCtx: null,
-        toastTimer: null,
-        deferredPrompt: null,
-        fromPlace: null,
-        toPlace: null,
-        pinMode: null,
-        routeOptions: [],
-        selectedRouteIdx: 0
-      };
-
-      // Load saved community hazards & prefs safely
-      try {
-        const saved = localStorage.getItem('khadda_map_v1_data')||localStorage.getItem('saeen_gormint_v3_data');
-        if (saved) {
-          const p = JSON.parse(saved);
-          if (Array.isArray(p.hazards) && p.hazards.length) state.hazards = p.hazards;
-          if (p.voiceStyle === 'safety' || p.voiceStyle === 'meme') state.voiceStyle = p.voiceStyle;
-          if (p.sensitivity>=6 && p.sensitivity<=22) state.sensitivity = p.sensitivity;
-          if (typeof p.speedFilter === 'boolean') state.speedFilter = p.speedFilter;
-        }
-      } catch (e) {}
-
-      function persistData() {
-        try {
-          localStorage.setItem('khadda_map_v1_data', JSON.stringify({
-            hazards: state.hazards,
-            voiceStyle: state.voiceStyle,
-            sensitivity: state.sensitivity,
-            speedFilter: state.speedFilter
-          }));
-        } catch (e) {}
-      }
-
-      // ---------- AUDIO & URDU VOICE ----------
-      function getAudioCtx() {
-        if (!state.audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) state.audioCtx = new AC();
-        }
-        if (state.audioCtx && state.audioCtx.state === 'suspended') {
-          state.audioCtx.resume().catch(() => {});
-        }
-        return state.audioCtx;
-      }
-
-      function playAlertTone(severity) {
-        if (state.muted) return;
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(severity === 'severe' ? 880 : 660, now);
-        osc.frequency.setValueAtTime(severity === 'severe' ? 620 : 520, now + 0.12);
-        g.gain.setValueAtTime(0.16, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      }
-
-      function honk() {
-        if (state.muted) return;
-        const ctx = getAudioCtx(); if (!ctx) return;
-        try {
-          const o=ctx.createOscillator(), gn=ctx.createGain();
-          o.type='square'; o.frequency.value=370;
-          gn.gain.setValueAtTime(.18,ctx.currentTime);
-          gn.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
-          o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.36);
-        } catch(e){}
-      }
-
-      function speakText(text, severity, meme) {
-        if (state.muted) return;
-        if (state.voiceStyle === 'meme' && meme && !state.customAudioUrls[severity]) {
-          honk();
-          if ('speechSynthesis' in window) {
-            try {
-              window.speechSynthesis.cancel();
-              const u = new SpeechSynthesisUtterance(meme.t);
-              u.lang='hi-IN'; u.pitch=meme.p; u.rate=meme.r; u.volume=1;
-              const voices = window.speechSynthesis.getVoices() || [];
-              const v = voices.find(x => /hi[-_]IN/i.test(x.lang)) || voices.find(x => /ur|hi|en-IN/i.test(x.lang));
-              if (v) u.voice = v;
-              window.speechSynthesis.speak(u);
-            } catch (e) {}
-          }
-          return;
-        }
-        if (state.voiceStyle === 'meme' && severity && state.customAudioUrls[severity]) {
-          try {
-            const a = new Audio(state.customAudioUrls[severity]);
-            a.play().catch(() => playAlertTone(severity));
-            return;
-          } catch (e) {}
-        }
-        playAlertTone(severity || 'major');
-        if ('speechSynthesis' in window) {
-          try {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.rate = 0.98;
-            u.pitch = 1.0;
-            const voices = window.speechSynthesis.getVoices() || [];
-            const v = voices.find(x => /ur|hi|en-IN/i.test(x.lang));
-            if (v) u.voice = v;
-            window.speechSynthesis.speak(u); // synchronous inside click gesture
-          } catch (e) {}
-        }
-      }
-
-      function showBanner(title, msg, dotColor) {
-        document.getElementById('alertToastTitle').textContent = title;
-        document.getElementById('alertToastMsg').textContent = msg;
-        document.getElementById('alertToastDot').style.background = dotColor || '#dc2626';
-        const wrap = document.getElementById('alertToast');
-        wrap.classList.remove('hidden');
-        const card = document.getElementById('alertToastCard');
-        card.classList.remove('toast-anim');
-        void card.offsetWidth;
-        card.classList.add('toast-anim');
-
-        const app = document.getElementById('appWrap');
-        app.classList.remove('shake-now');
-        void app.offsetWidth;
-        app.classList.add('shake-now');
-
-        clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => wrap.classList.add('hidden'), 3400);
-      }
-
-      // ---------- GEOMETRY HELPERS ----------
-      function haversineM(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function minDistToCoordsM(lat, lng, coords) {
-        if (!coords || !coords.length) return Infinity;
-        let min = Infinity;
-        const step = Math.max(1, Math.floor(coords.length / 160));
-        for (let i = 0; i < coords.length; i += step) {
-          const d = haversineM(lat, lng, coords[i][0], coords[i][1]);
-          if (d < min) min = d;
-        }
-        return min;
-      }
-      function minDistToRouteM(lat, lng) {
-        return minDistToCoordsM(lat, lng, state.routeCoords);
-      }
-      function hazardsOnCoords(coords) {
-        return state.hazards.filter(isActiveHazard).filter(h => minDistToCoordsM(h.lat, h.lng, coords) <= 200);
-      }
-
-      function escapeHtml(s) {
-        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-      }
-
-      // ---------- MAP ----------
-      let map = null;
-      let markerLayer = null;
-      let routeLine = null;
-      let altRouteLines = [];
-      let liveDot = null;
-
-      function initMap() {
-        const box = document.getElementById('rideMap');
-        if (!box) return;
-        if (typeof L === 'undefined') {
-          box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#475569;font-size:13px;">Map library load nahi hui — internet ke sath browser mein open karein.</div>';
-          return;
-        }
-        map = L.map('rideMap', { center: [24.890, 67.088], zoom: 13, zoomControl: false });
-        const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© OpenStreetMap',
-          maxZoom: 19
-        });
-        let tileErrShown = false;
-        tiles.on('tileerror', () => {
-          if (tileErrShown) return; tileErrShown = true;
-          showBanner('Map Load Nahi Ho Raha', 'Internet on kar ke app dobara kholo. Map ki tasveerein nahi aa rahi.', '#dc2626');
-        });
-        tiles.addTo(map);
-        map.on('click', (e) => {
-          if (state.pinMode) {
-            const which = state.pinMode;
-            state.pinMode = null;
-            setPlaceFromPin(which, +e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6));
-            return;
-          }
-          if (confirm('Yahan khadda mark kar dun?')) {
-            state.pendingCoords = { lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) };
-            state.pendingReportSev = 'major';
-            document.getElementById('reportSevBadge').textContent = LEVELS.major.label;
-            document.getElementById('reportModal').classList.remove('hidden');
-          }
-        });
-        markerLayer = L.layerGroup().addTo(map);
-
-        box.addEventListener('click', (e) => {
-          const vBtn = e.target.closest('[data-vote-id]');
-          if (vBtn) {
-            voteHazard(vBtn.dataset.voteId, 1);
-            return;
-          }
-          const dBtn = e.target.closest('[data-down-id]');
-          if (dBtn) {
-            voteHazard(dBtn.dataset.downId, -1);
-            return;
-          }
-          const fBtn = e.target.closest('[data-fix-id]');
-          if (fBtn) {
-            markFixedHazard(fBtn.dataset.fixId);
-            return;
-          }
-          const sBtn = e.target.closest('[data-speak-id]');
-          if (sBtn) {
-            getAudioCtx();
-            const h = state.hazards.find(x => x.id === sBtn.dataset.speakId);
-            if (h) announceHazard(h, 100);
-          }
-        });
-      }
-
-      function renderMap() {
-        if (!map || !markerLayer) return;
-        markerLayer.clearLayers();
-        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
-        altRouteLines.forEach(l => map.removeLayer(l)); altRouteLines = [];
-        if (liveDot) { map.removeLayer(liveDot); liveDot = null; }
-
-        state.routeOptions.forEach((opt, i) => {
-          if (i === state.selectedRouteIdx || opt.coords.length < 2) return;
-          altRouteLines.push(L.polyline(opt.coords, {
-            color: '#94a3b8', weight: 4, opacity: 0.75, lineJoin: 'round', lineCap: 'round'
-          }).addTo(map));
-        });
-        if (state.routeCoords.length >= 2) {
-          routeLine = L.polyline(state.routeCoords, {
-            color: '#2563eb',
-            weight: 6,
-            opacity: 0.95,
-            lineJoin: 'round',
-            lineCap: 'round'
-          }).addTo(map);
-        }
-
-        const activeHazards = state.hazards.filter(isActiveHazard);
-        activeHazards.forEach(h => {
-          const meta = LEVELS[h.severity];
-          const isVerified = h.votes >= VERIFY_THRESHOLD;
-          const icon = L.divIcon({
-            className: '',
-            html: `<div class="sg-pin ${meta.pinClass} ${isVerified ? 'sg-pin-verified' : ''}">${(CAT_META[h.category]||CAT_META.khadda).emoji}${isVerified ? '<span class="sg-pin-badge">✓</span>' : ''}</div>`,
-            iconSize: h.severity === 'severe' ? [32, 32] : [28, 28],
-            iconAnchor: h.severity === 'severe' ? [16, 16] : [14, 14]
-          });
-          const statusBadge = isVerified
-            ? `<span style="background:#dcfce7;color:#166534;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">✓ Logon ne verify kiya (${h.votes})</span>`
-            : `<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">${h.votes}/${VERIFY_THRESHOLD} Votes</span>`;
-
-          const popup = `
-            <div style="min-width:215px;padding:2px 0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-                <strong style="color:${meta.dotColor};font-size:12px;">${meta.label} Khadda</strong>
-                ${statusBadge}
-              </div>
-              <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:2px;">${(CAT_META[h.category] || CAT_META.khadda).emoji} ${escapeHtml(h.landmark)}</div>
-              ${h.note ? `<div style="font-size:11px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 6px;margin-bottom:5px;">${escapeHtml(h.note)}</div>` : ''}
-              <div style="font-size:10px;color:#64748b;font-family:monospace;margin-bottom:8px;">tx:${h.tx} • ${h.gForce.toFixed(1)}g • Rs.${meta.price}</div>
-              <div style="display:flex;gap:5px;margin-bottom:5px;">
-                <button type="button" data-vote-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#10b981;color:#fff;font-size:10px;font-weight:800;border:none;cursor:pointer;">👍 Sahi hai (${h.votes})</button>
-                <button type="button" data-down-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:800;border:none;cursor:pointer;">👎 Galat hai (${h.downVotes||0})</button>
-              </div>
-              <div style="display:flex;gap:5px;margin-bottom:5px;">
-                <button type="button" data-fix-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#e0f2fe;color:#0c4a6e;font-size:10px;font-weight:800;border:none;cursor:pointer;">✅ Theek ho gaya (${h.fixedVotes}/${FIXED_THRESHOLD})</button>
-              </div>
-              <div style="display:flex;gap:5px;">
-                <button type="button" data-speak-id="${h.id}" style="flex:1;padding:6px 4px;border-radius:8px;background:#111827;color:#fff;font-size:10px;font-weight:800;border:none;cursor:pointer;">🔊 Urdu Alert</button>
-                <a href="https://www.google.com/maps?q=${h.lat},${h.lng}" target="_blank" rel="noopener noreferrer" style="flex:1;padding:6px 4px;border-radius:8px;background:#0284c7;color:#fff;font-size:10px;font-weight:800;text-align:center;text-decoration:none;">G-Maps</a>
-              </div>
-            </div>
-          `;
-          L.marker([h.lat, h.lng], { icon }).bindPopup(popup).addTo(markerLayer);
-        });
-
-        if (state.lastGps) {
-          liveDot = L.circleMarker([state.lastGps.lat, state.lastGps.lng], {
-            radius: 7, color: '#fff', weight: 3, fillColor: '#0284c7', fillOpacity: 1
-          }).addTo(map);
-        }
-      }
-
-      // ---------- COMMUNITY CONSENSUS ACTIONS ----------
-      function nearEnough(h){
-        if (!state.lastGps) return true;
-        return haversineM(state.lastGps.lat, state.lastGps.lng, h.lat, h.lng) <= 500;
-      }
-      function voteHazard(id, dir) {
-        const h = state.hazards.find(x => x.id === id);
-        if (!h) return;
-        if (!nearEnough(h)) { alert('Vote sirf wahi de sakta hai jo is jagah ke qareeb ho (500m). Wahan ja kar vote do, taake jhooti report na bane.'); return; }
-        if (dir === -1) {
-          h.downVotes = (h.downVotes || 0) + 1;
-          persistData(); renderMap(); updateUI();
-          showBanner('Galat Report Note Ho Gayi', `${h.landmark} • ${h.downVotes} logon ne galat kaha`, '#dc2626');
-          return;
-        }
-        castLiveVote(h, 'verify');
-        const wasVerified = h.votes >= VERIFY_THRESHOLD;
-        h.votes += 1;
-        h.voted = true;
-        persistData();
-        computeRouteHazards();
-        renderMap();
-        updateUI();
-        if (!wasVerified && h.votes >= VERIFY_THRESHOLD) {
-          showBanner('Community Verified ✓', `${h.landmark} ab 5+ votes se Verified hazard hai!`, '#10b981');
-          speakText(`${h.landmark} par khadda community ne verify kar diya hai.`, h.severity);
-        } else {
-          showBanner('Vote Recorded', `${h.landmark} • ${h.votes} approvals`, '#10b981');
-        }
-      }
-
-      function markFixedHazard(id) {
-        const h = state.hazards.find(x => x.id === id);
-        if (!h) return;
-        if (!nearEnough(h)) { alert('Theek honay ka vote sirf wahi de sakta hai jo is jagah ke qareeb ho (500m).'); return; }
-        castLiveVote(h, 'fixed');
-        h.fixedVotes += 1;
-        h.fixedVoted = true;
-        persistData();
-        computeRouteHazards();
-        renderMap();
-        updateUI();
-        if (h.fixedVotes >= FIXED_THRESHOLD) {
-          showBanner('Resolved & Archived', `${h.landmark} ab fixed mark ho kar map se hat gaya.`, '#0284c7');
-        } else {
-          showBanner('Fixed Vote Added', `${h.landmark} • ${h.fixedVotes}/${FIXED_THRESHOLD} fixed reports`, '#0284c7');
-        }
-      }
-
-      function announceHazard(h, distMeters) {
-        const meta = LEVELS[h.severity];
-        const catName = (CAT_META[h.category] || CAT_META.khadda).label;
-        if (state.voiceStyle === 'meme') {
-          const meme = pickMeme();
-          showBanner('💥 ' + meme.t, `${catName} — ${h.landmark}`, meta.dotColor);
-          speakText(meme.t, h.severity, meme);
-          if (navigator.vibrate) navigator.vibrate([120,60,180]);
-          return;
-        }
-        const msg = distMeters > 0
-          ? `Savdhaan! Aage ${Math.round(distMeters)} meter par ${catName} hai, ${meta.ur}, ${h.landmark}. Aahista chalao.`
-          : `Khadda mark ho gaya hai. ${meta.label}. Location save kar li gayi hai.`;
-        showBanner(h.votes >= VERIFY_THRESHOLD ? 'Verified Hazard Alert ✓' : 'Hazard Ahead', msg, meta.dotColor);
-        honk();
-        speakText(msg, h.severity);
-        if (navigator.vibrate) navigator.vibrate([200,80,200]);
-      }
-
-      function speakRouteBriefing() {
-        const verified = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD);
-        if (!state.routeHazards.length) {
-          const msg = 'Aapke route par filhal koi report shuda khadda nahi mila. Ehtiyat se safar karein.';
-          showBanner('Route Clear', msg, '#10b981');
-          speakText(msg, 'minor');
-          return;
-        }
-        const top = state.routeHazards.slice(0, 6);
-        const listTxt = top.map(h => `${h.landmark} par ${(CAT_META[h.category]||CAT_META.khadda).label}, ${LEVELS[h.severity].ur}${h.votes>=VERIFY_THRESHOLD?', verified':''}`).join('. ');
-        const msg = `Route tayyar hai. Savdhaan, aage ${state.routeHazards.length} khatarnak jaghein hain, jin mein ${verified.length} verified hain. ${listTxt}. Aahista chalana.`;
-        showBanner(`${state.routeHazards.length} Hazards on Route`, msg, '#ea580c');
-        speakText(msg, top[0].severity);
-      }
-
-      // ---------- OPEN-SOURCE ROUTING (NOMINATIM + OSRM) ----------
-      async function geocodePlace(query) {
-        const key = String(query || '').trim().toLowerCase();
-        if (KARACHI_PLACES[key]) return KARACHI_PLACES[key];
-        for (const k of Object.keys(KARACHI_PLACES)) {
-          if (key.includes(k)) return KARACHI_PLACES[k];
-        }
-        try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=${encodeURIComponent(query)}`;
-          const res = await fetch(url);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length) {
-              return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), name: data[0].display_name.split(',')[0] };
-            }
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      function computeRouteHazards() {
-        if (state.routeOptions.length) {
-          state.routeOptions.forEach(o => { o.hazards = hazardsOnCoords(o.coords); });
-          renderRouteCards();
-        }
-        const active = state.hazards.filter(isActiveHazard);
-        state.routeHazards = active.filter(h => minDistToRouteM(h.lat, h.lng) <= 200);
-        const strip = document.getElementById('routeAlertStrip');
-        const txt = document.getElementById('routeAlertText');
-        if (state.routeCoords.length >= 2) {
-          strip.classList.remove('hidden');
-          const verCount = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
-          const notesPanel = document.getElementById('routeNotesPanel');
-          if (notesPanel) {
-            if (!state.routeHazards.length) {
-              notesPanel.innerHTML = '<div class="text-[11px] text-emerald-700 font-semibold py-1">Is route par koi active hazard report nahi hai.</div>';
-            } else {
-              notesPanel.innerHTML = state.routeHazards.map(h => {
-                const cm = CAT_META[h.category] || CAT_META.khadda;
-                const ver = h.votes >= VERIFY_THRESHOLD;
-                return `<div class="rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 flex items-start justify-between gap-2 text-[11px]">
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate">${cm.emoji} ${escapeHtml(h.landmark)} ${ver ? '<span class="text-emerald-700">✓</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(h.note || (LEVELS[h.severity].label + ' road hazard'))}</div>
-                  </div>
-                  <span class="shrink-0 font-bold tabular text-slate-600">${h.votes}v</span>
-                </div>`;
-              }).join('');
-            }
-          }
-          txt.textContent = state.routeHazards.length
-            ? `⚠️ ${state.routeHazards.length} khadde route par (${verCount} verified ✓)`
-            : '✅ Route clear — koi verified khadda nahi';
-        }
-      }
-
-
-      // ---------- PLACE SEARCH / PIN / MY LOCATION ----------
-      function setPlace(which, place, label) {
-        if (which === 'from') state.fromPlace = place; else state.toPlace = place;
-        const input = document.getElementById(which + 'Input');
-        if (input && label) input.value = label;
-        hideSuggest(which);
-      }
-      function hideSuggest(which) {
-        const box = document.getElementById(which + 'Suggest');
-        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
-      }
-      async function reverseName(lat, lng) {
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=16&lat=${lat}&lon=${lng}`);
-          if (res.ok) {
-            const d = await res.json();
-            if (d && d.display_name) return d.display_name.split(',').slice(0, 2).join(',').trim();
-          }
-        } catch (e) {}
-        return null;
-      }
-      async function setPlaceFromPin(which, lat, lng) {
-        setPlace(which, { lat, lng, name: 'Pin wali jagah' }, 'Pin wali jagah 📍');
-        showBanner('Jagah Set Ho Gayi', (which === 'from' ? 'From' : 'To') + ' pin se set ho gaya. Ab Route dabao.', '#059669');
-        if (map) L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 3, fillColor: which === 'from' ? '#111827' : '#059669', fillOpacity: 1 }).addTo(map);
-        const name = await reverseName(lat, lng);
-        if (name) setPlace(which, { lat, lng, name }, name);
-      }
-      function startPinMode(which) {
-        state.pinMode = which;
-        hideSuggest(which);
-        showBanner('Map Par Tap Karo', (which === 'from' ? 'From' : 'To') + ' ki jagah map par tap kar ke chuno.', '#2563eb');
-      }
-      function setupPlaceSearch(which) {
-        const input = document.getElementById(which + 'Input');
-        const box = document.getElementById(which + 'Suggest');
-        if (!input || !box) return;
-        let timer = null, seq = 0;
-        input.addEventListener('input', () => {
-          if (which === 'from') state.fromPlace = null; else state.toPlace = null;
-          const q = input.value.trim();
-          clearTimeout(timer);
-          if (q.length < 3) { hideSuggest(which); return; }
-          timer = setTimeout(async () => {
-            const mySeq = ++seq;
-            try {
-              const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=pk&viewbox=66.9,25.2,67.6,24.7&bounded=0&q=${encodeURIComponent(q)}`;
-              const res = await fetch(url);
-              if (!res.ok || mySeq !== seq) return;
-              const data = await res.json();
-              if (mySeq !== seq || !Array.isArray(data) || !data.length) { hideSuggest(which); return; }
-              box.innerHTML = data.map((d, i) => {
-                const parts = d.display_name.split(',');
-                const title = parts[0].trim();
-                const sub = parts.slice(1, 3).join(',').trim();
-                return `<button type="button" data-sug="${i}" style="display:block;width:100%;text-align:left;padding:8px 10px;background:#fff;border:none;border-bottom:1px solid #f1f5f9;cursor:pointer;">
-                  <span style="display:block;font-size:12px;font-weight:700;color:#0f172a;">📍 ${escapeHtml(title)}</span>
-                  <span style="display:block;font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sub)}</span>
-                </button>`;
-              }).join('');
-              box.style.display = 'block';
-              box.querySelectorAll('[data-sug]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                  const d = data[+btn.dataset.sug];
-                  setPlace(which, { lat: parseFloat(d.lat), lng: parseFloat(d.lon), name: d.display_name.split(',')[0].trim() }, d.display_name.split(',').slice(0, 2).join(',').trim());
-                });
-              });
-            } catch (e) { hideSuggest(which); }
-          }, 400);
-        });
-        input.addEventListener('blur', () => setTimeout(() => hideSuggest(which), 250));
-      }
-
-      // ---------- ROUTE OPTIONS (2-3 RASTE, KHADDE GIN KAR) ----------
-      function routeCatCounts(hazards) {
-        const c = { khadda: 0, gutter: 0, water: 0, construction: 0 };
-        hazards.forEach(h => { c[h.category] = (c[h.category] || 0) + 1; });
-        return c;
-      }
-      function renderRouteCards() {
-        const wrap = document.getElementById('routeCards');
-        if (!wrap) return;
-        if (!state.routeOptions.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
-        const cleanest = state.routeOptions.reduce((best, o, i) =>
-          (o.hazards.length < state.routeOptions[best].hazards.length ||
-           (o.hazards.length === state.routeOptions[best].hazards.length && o.km < state.routeOptions[best].km)) ? i : best, 0);
-        wrap.style.display = 'flex';
-        wrap.style.flexDirection = 'column';
-        wrap.innerHTML = state.routeOptions.map((o, i) => {
-          const c = routeCatCounts(o.hazards);
-          const sel = i === state.selectedRouteIdx;
-          const bits = [];
-          if (c.khadda) bits.push(`🕳️ ${c.khadda} khadde`);
-          if (c.gutter) bits.push(`⚠️ ${c.gutter} khula gutter`);
-          if (c.water) bits.push(`💧 ${c.water} paani`);
-          if (c.construction) bits.push(`🚧 ${c.construction} road khudai`);
-          return `<button type="button" data-route-card="${i}" style="text-align:left;width:100%;padding:8px 10px;border-radius:12px;cursor:pointer;background:${sel ? '#eff6ff' : '#f8fafc'};border:2px solid ${sel ? '#2563eb' : '#e2e8f0'};">
-            <span style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span style="font-size:12px;font-weight:800;color:#0f172a;">Rasta ${i + 1} • ${o.km.toFixed(1)} km • ${o.min} min${o.traffic ? ' 🚦' : ''}</span>
-              ${i === cleanest ? '<span style="font-size:10px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 7px;border-radius:999px;white-space:nowrap;">✅ Sab se saaf rasta</span>' : ''}
-            </span>
-            <span style="display:block;font-size:11px;font-weight:600;color:${o.hazards.length ? '#b45309' : '#047857'};margin-top:2px;">${o.hazards.length ? `⚠️ Kul ${o.hazards.length} khatre: ${bits.join(' • ')}` : '✅ Is raste par koi khadda report nahi'}</span>
-          </button>`;
-        }).join('');
-        wrap.querySelectorAll('[data-route-card]').forEach(btn => {
-          btn.addEventListener('click', () => { getAudioCtx(); selectRoute(+btn.dataset.routeCard, true); });
-        });
-      }
-      function selectRoute(idx, speak) {
-        const opt = state.routeOptions[idx];
-        if (!opt) return;
-        state.selectedRouteIdx = idx;
-        state.routeCoords = opt.coords;
-        state.routeDistanceKm = opt.km;
-        state.routeEtaMin = opt.min;
-        computeRouteHazards();
-        renderRouteCards();
-        renderMap();
-        updateUI();
-        if (speak) speakRouteBriefing();
-      }
-
-      async function findOpenSourceRoute(autoSpeak) {
-        const fromQ = document.getElementById('fromInput').value.trim();
-        const toQ = document.getElementById('toInput').value.trim();
-        if (!fromQ || !toQ) return;
-        hideSuggest('from'); hideSuggest('to');
-
-        document.getElementById('statusSubtitle').textContent = 'Raste dhoondh raha hun...';
-        const p1 = state.fromPlace || await geocodePlace(fromQ);
-        const p2 = state.toPlace || await geocodePlace(toQ);
-
-        if (!p1 || !p2) {
-          showBanner('Location Not Found', 'Jagah likh kar suggestion se chuno, ya 📍 pin se map par jagah set karo.', '#f59e0b');
-          document.getElementById('statusSubtitle').textContent = 'OpenStreetMap + OSRM';
-          return;
-        }
-
-        let options = [];
-        // Mapbox driving-traffic: Pakistan me asal traffic ke hisab se time.
-        // Free trial quota khatam ho ya net band ho to OSRM par gir jata hai.
-        const MAPBOX_TOKEN = 'pk.eyJ1Ijoia2luZ3NhcWliMjUiLCJhIjoiY215ZTd4b3Y3MTVyYTJ6dGdqMnozN2xuMyJ9.XDW9UuKx7oCaRiDue37X7Q';
-        try {
-          const mbUrl = `https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?alternatives=true&geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`;
-          const res = await fetch(mbUrl);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.routes && data.routes.length) {
-              options = data.routes.map(r => {
-                const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-                return { coords, km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), hazards: hazardsOnCoords(coords), traffic: true };
-              });
-            }
-          }
-        } catch (e) {}
-        if (!options.length) {
-          try {
-            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=full&geometries=geojson&alternatives=3`;
-            const res = await fetch(osrmUrl);
-            if (res.ok) {
-              const data = await res.json();
-              if (data.routes && data.routes.length) {
-                options = data.routes.map(r => {
-                  const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-                  return { coords, km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), hazards: hazardsOnCoords(coords) };
-                });
-              }
-            }
-          } catch (e) {}
-        }
-
-        if (!options.length) {
-          const coords = [[p1.lat, p1.lng], [24.8794, 67.0865], [24.8925, 67.0912], [24.9018, 67.0836], [p2.lat, p2.lng]];
-          const km = haversineM(p1.lat, p1.lng, p2.lat, p2.lng) * 1.28 / 1000;
-          options = [{ coords, km, min: Math.max(2, Math.round(km * 3.1)), hazards: hazardsOnCoords(coords) }];
-        }
-
-        state.routeOptions = options;
-        // Default: sab se kam khaddon wala rasta (barabar hon to chota rasta)
-        let best = 0;
-        options.forEach((o, i) => {
-          if (o.hazards.length < options[best].hazards.length ||
-              (o.hazards.length === options[best].hazards.length && o.km < options[best].km)) best = i;
-        });
-        selectRoute(best, false);
-        if (map && state.routeCoords.length >= 2) {
-          map.fitBounds(state.routeCoords, { padding: [36, 36] });
-        }
-        document.getElementById('statusSubtitle').textContent =
-          `${options.length} raste mile • ${p1.name || fromQ} → ${p2.name || toQ}`;
-        showBanner('Raste Tayyar Hain',
-          options.length > 1
-            ? `${options.length} raste mile. Sab se saaf rasta select kar diya hai, card tap kar ke badal sakte ho.`
-            : 'Ek hi rasta mila hai, usi par khadde gin diye hain.',
-          '#2563eb');
-        if (autoSpeak) speakRouteBriefing();
-      }
-
-      // ---------- RIDE & PROXIMITY ALERTS ----------
-      function updateDuration() {
-        if (!state.startTime) {
-          document.getElementById('kpiDuration').textContent = state.routeEtaMin ? `${state.routeEtaMin} min` : '00:00';
-          return;
-        }
-        const sec = Math.floor((Date.now() - state.startTime) / 1000);
-        document.getElementById('kpiDuration').textContent =
-          `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-      }
-
-      function checkProximity(lat, lng) {
-        const active = state.hazards.filter(isActiveHazard);
-        for (const h of active) {
-          const dist = haversineM(lat, lng, h.lat, h.lng);
-          if (dist > 400) { state.warnedIds.delete(h.id); continue; }
-          if (state.warnedIds.has(h.id)) continue;
-          if (dist <= 160 && dist > 25) {
-            state.warnedIds.add(h.id);
-            announceHazard(h, dist);
-            break;
-          }
-        }
-      }
-
-      async function toggleRide() {
-        if (state.riding) {
-          state.riding = false;
-          clearInterval(state.durationTimer);
-          state.startTime = null;
-          if (state.motionHandler) { window.removeEventListener('devicemotion', state.motionHandler); state.motionHandler = null; }
-          if (state.watchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
-          updateDuration();
-          updateUI();
-          return;
-        }
-
-        getAudioCtx();
-        state.riding = true;
-        state.warnedIds.clear();
-        state.startTime = Date.now();
-        clearInterval(state.durationTimer);
-        state.durationTimer = setInterval(updateDuration, 1000);
-        speakRouteBriefing();
-
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
-        }
-        if (typeof DeviceMotionEvent !== 'undefined') {
-          let base = 9.8;
-          state.motionHandler = (ev) => {
-            const acc = ev.accelerationIncludingGravity || ev.acceleration;
-            if (!acc || acc.x === null) return;
-            const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
-            base = base * 0.92 + mag * 0.08;
-            const jolt = Math.abs(mag - base);
-            const peak = jolt + 9.8;
-            const now = Date.now();
-            if (jolt > state.sensitivity && (!state.speedFilter || state.speedKmh >= 10) && now - state.lastTriggerAt >= COOLDOWN_MS) {
-              state.lastTriggerAt = now;
-              const sev = peak >= 26 ? 'severe' : peak >= 17 ? 'major' : 'minor';
-              const lat = state.lastGps ? state.lastGps.lat : 24.889 + (Math.random() - 0.5) * 0.01;
-              const lng = state.lastGps ? state.lastGps.lng : 67.088 + (Math.random() - 0.5) * 0.01;
-              const id = 'hz_' + now;
-              state.hazards.push({
-                id, severity: sev, lat, lng,
-                landmark: state.lastGps ? 'Live GPS Spot' : 'Auto-Detected Bump',
-                votes: 1, fixedVotes: 0, voted: true, fixedVoted: false,
-                tx: shortHash(id + lat), gForce: peak / 9.81, category: 'khadda', note: '', createdAt: now, downVotes: 0,
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-              });
-              persistData();
-              pushToLive(state.hazards[state.hazards.length - 1]);
-              computeRouteHazards();
-              renderMap();
-              updateUI();
-              announceHazard(state.hazards[state.hazards.length - 1], 0);
-            }
-          };
-          window.addEventListener('devicemotion', state.motionHandler);
-        }
-
-        if ('geolocation' in navigator) {
-          state.watchId = navigator.geolocation.watchPosition(
-            (pos) => {
-              state.lastGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-              state.speedKmh = pos.coords.speed && pos.coords.speed > 0 ? pos.coords.speed * 3.6 : 0;
-              checkProximity(pos.coords.latitude, pos.coords.longitude);
-              renderMap();
-            },
-            () => {},
-            { enableHighAccuracy: true, maximumAge: 2000 }
-          );
-        }
-        updateUI();
-      }
-
-
-      // GPS auto-start: page khulte hi location pakro, status banner me dikhao
-      function startGpsWatch(){
-        if(!('geolocation' in navigator)){ showBanner('GPS Nahi Mila','Is browser me location support nahi. Chrome me kholo.','#dc2626'); return; }
-        if(state.watchId) return;
-        showBanner('GPS Dhoondh Raha Hai','Location ki ijazat do, neeli dot map par ayegi.','#2563eb');
-        state.watchId = navigator.geolocation.watchPosition(
-          (pos)=>{
-            const first=!state.lastGps;
-            state.lastGps={lat:pos.coords.latitude,lng:pos.coords.longitude};
-            state.speedKmh=pos.coords.speed&&pos.coords.speed>0?pos.coords.speed*3.6:0;
-            checkProximity(pos.coords.latitude,pos.coords.longitude);
-            renderMap();
-            if(first&&map){ map.setView([state.lastGps.lat,state.lastGps.lng],16);
-              showBanner('GPS Mil Gaya','Neeli dot tumhari location hai. Ride Shuru dabao.','#059669'); }
-          },
-          (err)=>{
-            state.watchId=null;
-            const msg=err.code===1?'Location ki ijazat nahi mili. Browser ki site settings me Location Allow karo, phir ◎ dabao.'
-              :err.code===2?'GPS signal nahi mil raha. Khuli jagah par jao, phone ki Location on karo.'
-              :'GPS time par jawab nahi de raha. ◎ button dabaa kar dobara try karo.';
-            showBanner('GPS Nahi Pakar Raha',msg,'#dc2626');
-          },
-          {enableHighAccuracy:true,maximumAge:2000,timeout:20000}
-        );
-      }
-
-      // ---------- UI & BILL ----------
-      function getBillTotals() {
-        const list = state.routeHazards.length ? state.routeHazards : state.hazards.filter(isActiveHazard);
-        const counts = { minor: 0, major: 0, severe: 0 };
-        list.forEach(h => { counts[h.severity]++; });
-        const minorTot = counts.minor * 50;
-        const majorTot = counts.major * 200;
-        const severeTot = counts.severe * 500;
-        const hasSurcharge = counts.severe >= 1 || counts.major >= 3;
-        return { counts, minorTot, majorTot, severeTot, hasSurcharge, grand: minorTot + majorTot + severeTot + (hasSurcharge ? SURCHARGE : 0) };
-      }
-
-      function updateUI() {
-        const t = getBillTotals();
-        const verCount = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
-        document.getElementById('kpiDistance').textContent = state.routeDistanceKm.toFixed(1);
-        document.getElementById('kpiHazards').textContent = state.routeHazards.length;
-        document.getElementById('kpiVerifiedSub').textContent = `(${verCount}✓)`;
-        document.getElementById('liveBillEl').textContent = t.grand.toLocaleString('en-PK');
-        if (!state.startTime) updateDuration();
-
-        const sb = document.getElementById('startRideBtn');
-        const sl = document.getElementById('startRideLabel');
-        const si = document.getElementById('startRideIcon');
-        if (state.riding) {
-          sb.className = 'col-span-8 h-12 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition';
-          sl.textContent = 'Stop Ride';
-          si.setAttribute('data-lucide', 'square');
-        } else {
-          sb.className = 'col-span-8 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition';
-          sl.textContent = 'Start Ride + Briefing';
-          si.setAttribute('data-lucide', 'play');
-        }
-
-        document.getElementById('billMetaText').textContent = `Invoice ID: ${state.invoiceId} • ${state.routeDistanceKm.toFixed(1)} km`;
-        document.getElementById('bMinorCnt').textContent = t.counts.minor;
-        document.getElementById('bMinorTot').textContent = `Rs. ${t.minorTot.toLocaleString('en-PK')}`;
-        document.getElementById('bMajorCnt').textContent = t.counts.major;
-        document.getElementById('bMajorTot').textContent = `Rs. ${t.majorTot.toLocaleString('en-PK')}`;
-        document.getElementById('bSevereCnt').textContent = t.counts.severe;
-        document.getElementById('bSevereTot').textContent = `Rs. ${t.severeTot.toLocaleString('en-PK')}`;
-        document.getElementById('bSurchargeRow').classList.toggle('hidden', !t.hasSurcharge);
-        document.getElementById('bGrandTot').textContent = t.grand.toLocaleString('en-PK');
-
-        const gm = document.getElementById('gmapsLink');
-        if (state.routeCoords.length >= 2) {
-          const a = state.routeCoords[0], b = state.routeCoords[state.routeCoords.length - 1];
-          gm.href = `https://www.google.com/maps/dir/?api=1&origin=${a[0]},${a[1]}&destination=${b[0]},${b[1]}`;
-        }
-
-        document.getElementById('voiceStyleBtn').textContent = state.voiceStyle === 'safety' ? 'Serious Urdu' : '🎭 Funny Mode';
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function renderVoiceCards() {
-        const wrap = document.getElementById('voiceCardsWrap');
-        wrap.innerHTML = ['minor', 'major', 'severe'].map(sev => {
-          const m = LEVELS[sev];
-          const fname = state.customAudioNames[sev];
-          return `
-            <div class="rounded-2xl border border-slate-200 p-3 flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="flex items-center gap-2 text-xs font-extrabold text-slate-900">
-                  <span class="sg-pin ${m.pinClass}" style="width:22px;height:22px;font-size:11px;">!</span>
-                  ${m.label} Alert
-                </span>
-                <button data-vtest="${sev}" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Test Voice</button>
-              </div>
-              <label class="cursor-pointer text-center py-1.5 px-2.5 rounded-xl border border-dashed border-slate-400 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 truncate">
-                <input data-vfile="${sev}" type="file" accept="audio/*" class="hidden" />
-                ${fname ? `✅ ${escapeHtml(fname)}` : 'Upload Custom MP3 / WAV'}
-              </label>
-            </div>
-          `;
-        }).join('');
-        wrap.querySelectorAll('[data-vtest]').forEach(b => b.addEventListener('click', () => {
-          getAudioCtx();
-          const sev = b.dataset.vtest;
-          announceHazard({ severity: sev, landmark: 'Karsaz Pull', votes: 5 }, 100);
-        }));
-        wrap.querySelectorAll('[data-vfile]').forEach(inp => inp.addEventListener('change', () => {
-          const sev = inp.dataset.vfile;
-          const file = inp.files && inp.files[0];
-          if (!file) return;
-          if (state.customAudioUrls[sev]) URL.revokeObjectURL(state.customAudioUrls[sev]);
-          state.customAudioUrls[sev] = URL.createObjectURL(file);
-          state.customAudioNames[sev] = file.name;
-          renderVoiceCards();
-        }));
-      }
-
-      function billMsg(m) {
-        const el = document.getElementById('billToast');
-        el.textContent = m;
-        el.classList.remove('hidden');
-        setTimeout(() => el.classList.add('hidden'), 2400);
-      }
-
-      function exportPng() {
-        const t = getBillTotals();
-        const c = document.getElementById('exportCanvas');
-        const ctx = c.getContext('2d');
-        const W = c.width, H = c.height;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, W, 18);
-        ctx.font = '900 42px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('KHADDA MAP', W / 2, 110);
-        ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif';
-        ctx.fillText(`Verified Road Hazard Bill • ${state.invoiceId}`, W / 2, 148);
-        ctx.fillStyle = '#0f172a'; ctx.font = '700 20px Inter, sans-serif';
-        ctx.fillText(`${document.getElementById('fromInput').value} → ${document.getElementById('toInput').value}`, W / 2, 192);
-
-        const rows = [
-          [`Minor (${t.counts.minor} × Rs. 50)`, `Rs. ${t.minorTot.toLocaleString('en-PK')}`, '#111827'],
-          [`Major (${t.counts.major} × Rs. 200)`, `Rs. ${t.majorTot.toLocaleString('en-PK')}`, '#111827'],
-          [`Severe (${t.counts.severe} × Rs. 500)`, `Rs. ${t.severeTot.toLocaleString('en-PK')}`, '#111827']
-        ];
-        if (t.hasSurcharge) rows.push(['Bad Road Surcharge', 'Rs. 300', '#dc2626']);
-        let y = 278;
-        rows.forEach(([l, r, col]) => {
-          ctx.fillStyle = col; ctx.font = '600 26px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(l, 70, y);
-          ctx.font = '800 26px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(r, W - 70, y);
-          y += 66;
-        });
-        ctx.fillStyle = '#111827'; ctx.fillRect(70, y + 36, W - 140, 120);
-        ctx.fillStyle = '#cbd5e1'; ctx.font = '700 20px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('TOTAL CLAIM', 100, y + 104);
-        ctx.fillStyle = '#fde047'; ctx.font = '900 46px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`Rs. ${t.grand.toLocaleString('en-PK')}`, W - 100, y + 110);
-        ctx.fillStyle = '#64748b'; ctx.font = '600 18px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Community-verified via OpenStreetMap + OSRM • #SaeenGormint', W / 2, H - 60);
-        const a = document.createElement('a');
-        a.download = `khadda-map-${state.invoiceId.toLowerCase()}.png`;
-        a.href = c.toDataURL('image/png');
-        a.click();
-        billMsg('PNG Bill downloaded!');
-      }
-
-      function copyShareReport() {
-        const t = getBillTotals();
-        const ver = state.routeHazards.filter(h => h.votes >= VERIFY_THRESHOLD).length;
-        const txt = [
-          `Khadda Map — Verified Route Report (${state.invoiceId})`,
-          `Route: ${document.getElementById('fromInput').value} → ${document.getElementById('toInput').value} (${state.routeDistanceKm.toFixed(1)} km)`,
-          `Hazards on Route: ${state.routeHazards.length} (${ver} Community Verified ✓)`,
-          `Estimated Claim: Rs. ${t.grand.toLocaleString('en-PK')}`,
-          `#SaeenGormint #SindhRoads`
-        ].join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(() => billMsg('Report copied!')).catch(() => {});
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = txt; document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); billMsg('Report copied!'); } catch (e) {}
-          document.body.removeChild(ta);
-        }
-      }
-
-      // ---------- BINDINGS ----------
-      const bindModal = (openId, closeId, modalId) => {
-        const m = document.getElementById(modalId);
-        document.getElementById(openId).addEventListener('click', () => { m.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); });
-        document.getElementById(closeId).addEventListener('click', () => m.classList.add('hidden'));
-        m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
-      };
-      bindModal('openVoiceBtn', 'closeVoiceBtn', 'voiceModal');
-      bindModal('openBillBtn', 'closeBillBtn', 'billModal');
-      bindModal('openInstallBtn', 'closeInstallBtn', 'installModal');
-      document.getElementById('okInstallBtn').addEventListener('click', () => document.getElementById('installModal').classList.add('hidden'));
-      document.getElementById('closeReportBtn').addEventListener('click', () => document.getElementById('reportModal').classList.add('hidden'));
-
-      document.getElementById('findRouteBtn').addEventListener('click', () => { getAudioCtx(); findOpenSourceRoute(true); });
-      setupPlaceSearch('from');
-      setupPlaceSearch('to');
-      document.getElementById('fromPinBtn').addEventListener('click', () => startPinMode('from'));
-      document.getElementById('toPinBtn').addEventListener('click', () => startPinMode('to'));
-      document.getElementById('fromMyLocBtn').addEventListener('click', () => {
-        if (state.lastGps) {
-          setPlace('from', { lat: state.lastGps.lat, lng: state.lastGps.lng, name: 'Meri location' }, 'Meri location ◎');
-          showBanner('From Set Ho Gaya', 'Tumhari GPS wali jagah From ban gayi. Ab To chuno aur Route dabao.', '#059669');
-          if (map) map.setView([state.lastGps.lat, state.lastGps.lng], 15);
-        } else {
-          startGpsWatch();
-          showBanner('GPS Dhoondh Raha Hai', 'Location milte hi ◎ dobara dabao.', '#2563eb');
-        }
-      });
-      document.getElementById('speakBriefingBtn').addEventListener('click', () => { getAudioCtx(); speakRouteBriefing(); });
-      document.getElementById('startRideBtn').addEventListener('click', toggleRide);
-      document.getElementById('centerBtn').addEventListener('click', () => {
-        if (!map) return;
-        if (state.routeCoords.length >= 2) map.fitBounds(state.routeCoords, { padding: [36, 36] });
-        else map.setView([24.890, 67.088], 13);
-      });
-      document.getElementById('simAlertBtn').addEventListener('click', () => {
-        getAudioCtx();
-        const target = state.routeHazards.find(h => h.votes >= VERIFY_THRESHOLD) || state.hazards[1] || state.hazards[0];
-        if (target) {
-          announceHazard(target, 100);
-          if (map) map.panTo([target.lat, target.lng], { animate: true });
-        }
-      });
-
-      document.querySelectorAll('.report-btn').forEach(b => b.addEventListener('click', () => {
-        state.pendingReportSev = b.dataset.report;
-        document.getElementById('reportSevBadge').textContent = LEVELS[state.pendingReportSev].label;
-        document.getElementById('reportLandmarkInput').value = '';
-        document.getElementById('reportModal').classList.remove('hidden');
-      }));
-
-      document.getElementById('confirmReportBtn').addEventListener('click', () => {
-        getAudioCtx();
-        const lm = (document.getElementById('reportLandmarkInput').value || '').trim() || 'Karachi Road Spot';
-        const cat = (document.getElementById('reportCategorySelect') && document.getElementById('reportCategorySelect').value) || 'khadda';
-        const city = (document.getElementById('reportCitySelect') && document.getElementById('reportCitySelect').value) || 'Karachi';
-        const note = (document.getElementById('reportNoteInput') && document.getElementById('reportNoteInput').value.trim()) || '';
-        const sev = state.pendingReportSev;
-        const center = state.pendingCoords || state.lastGps || (map ? map.getCenter() : { lat: 24.888, lng: 67.089 });
-        state.pendingCoords = null;
-        const id = 'hz_' + Date.now();
-        const h = {
-          id, severity: sev,
-          lat: center.lat, lng: center.lng,
-          city, category: cat, note, landmark: lm, votes: 1, fixedVotes: 0, voted: true, fixedVoted: false,
-          tx: shortHash(id + lm), gForce: sev === 'severe' ? 3.5 : sev === 'major' ? 2.4 : 1.5, createdAt: Date.now(), downVotes: 0,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-        state.hazards.push(h);
-        persistData();
-        pushToLive(h);
-        computeRouteHazards();
-        renderMap();
-        updateUI();
-        document.getElementById('reportModal').classList.add('hidden');
-        showBanner('New Hazard Reported', `${lm} (1/5 votes — 4 aur approvals par Verified ✓)`, LEVELS[sev].dotColor);
-        speakText(`${lm} par ${LEVELS[sev].ur} khadda mark kar diya gaya hai.`, sev);
-      });
-
-      document.getElementById('muteBtn').addEventListener('click', () => {
-        state.muted = !state.muted;
-        document.getElementById('muteIcon').setAttribute('data-lucide', state.muted ? 'volume-x' : 'volume-2');
-        if (window.lucide) lucide.createIcons();
-      });
-
-      document.getElementById('voiceStyleBtn').addEventListener('click', () => {
-        state.voiceStyle = state.voiceStyle === 'safety' ? 'meme' : 'safety';
-        persistData();
-        updateUI();
-      });
-
-      const sensSlider = document.getElementById('sensSlider');
-      sensSlider.value = String(state.sensitivity);
-      document.getElementById('sensText').textContent = sensLabel(state.sensitivity);
-      sensSlider.addEventListener('input', () => {
-        state.sensitivity = Number(sensSlider.value);
-        document.getElementById('sensText').textContent = sensLabel(state.sensitivity);
-        persistData();
-      });
-      const spChk = document.getElementById('speedFilterChk');
-      spChk.checked = state.speedFilter;
-      spChk.addEventListener('change', () => { state.speedFilter = spChk.checked; persistData(); });
-
-      document.getElementById('downloadPngBtn').addEventListener('click', exportPng);
-      document.getElementById('copyTextBtn').addEventListener('click', copyShareReport);
-      document.getElementById('resetHazardsBtn').addEventListener('click', () => {
-        state.hazards = JSON.parse(JSON.stringify(DEFAULT_HAZARDS));
-        state.warnedIds.clear();
-        persistData();
-        computeRouteHazards();
-        renderMap();
-        updateUI();
-        billMsg('Demo hazards reset!');
-      });
-
-      document.getElementById('markFab').addEventListener('click', () => {
-        state.pendingReportSev = 'major';
-        document.getElementById('reportSevBadge').textContent = LEVELS.major.label;
-        document.getElementById('reportModal').classList.remove('hidden');
-      });
-      document.getElementById('locFab').addEventListener('click', () => {
-        startGpsWatch();
-        if (state.lastGps && map) { map.setView([state.lastGps.lat, state.lastGps.lng], 16); return; }
-        if ('geolocation' in navigator) {
-          navigator.geolocation.getCurrentPosition((pos) => {
-            state.lastGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            renderMap();
-            if (map) map.setView([state.lastGps.lat, state.lastGps.lng], 16);
-          }, () => alert('Location nahi mili. GPS on karo.'));
-        }
-      });
-
-      // PWA Install prompt
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        state.deferredPrompt = e;
-        document.getElementById('nativeInstallWrap').classList.remove('hidden');
-      });
-      document.getElementById('nativeInstallBtn').addEventListener('click', async () => {
-        if (!state.deferredPrompt) return;
-        state.deferredPrompt.prompt();
-        try { await state.deferredPrompt.userChoice; } catch (e) {}
-        state.deferredPrompt = null;
-        document.getElementById('nativeInstallWrap').classList.add('hidden');
-        document.getElementById('installModal').classList.add('hidden');
-      });
-
-      // Init
-      // Live sync (Supabase) — keys wired, sab ke map par live hazards
-      const SG_CONFIG = { SUPABASE_URL: 'https://prmlhnbaxzarhfarlgkc.supabase.co', SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWxobmJheHphcmhmYXJsZ2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjMyMzQsImV4cCI6MjExNDEzOTIzNH0.nf4w1e0I0x4Rq2v7tM5iZ3mH9Q5f0vF7mJxYJ7q5VJE' };
-      const liveDbEnabled = Boolean(SG_CONFIG.SUPABASE_URL && SG_CONFIG.SUPABASE_ANON_KEY);
-      function pushToLive(h) {
-        if (!liveDbEnabled || !h.lat || !h.lng) return;
-        fetch(SG_CONFIG.SUPABASE_URL + '/rest/v1/hazards', {
-          method: 'POST',
-          headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SG_CONFIG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ city: h.city || 'Karachi', category: h.category || 'khadda', severity: h.severity || 'major',
-            landmark: h.landmark || 'Naam nahi diya', note: h.note || '', lat: h.lat, lng: h.lng, votes: 1 })
-        }).catch(() => {});
-      }
-      function castLiveVote(h, type) {
-        if (!liveDbEnabled || !h.liveId) return;
-        fetch(SG_CONFIG.SUPABASE_URL + '/rest/v1/rpc/cast_hazard_vote', {
-          method: 'POST',
-          headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SG_CONFIG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_hazard_id: h.liveId, p_device_hash: getDeviceHash(), p_vote_type: type })
-        }).catch(() => {});
-      }
-      async function syncFromSupabase() {
-        if (!liveDbEnabled) return;
-        try {
-          const r = await fetch(`${SG_CONFIG.SUPABASE_URL}/rest/v1/hazards?select=*&status=neq.resolved&limit=500`, {
-            headers: { apikey: SG_CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${SG_CONFIG.SUPABASE_ANON_KEY}` }
-          });
-          if (!r.ok) return;
-          const rows = await r.json();
-          if (Array.isArray(rows) && rows.length) {
-            state.hazards = rows.map(row => ({
-              id: row.id, liveId: row.id, city: row.city || 'Karachi', category: row.category || 'khadda',
-              severity: row.severity || 'major', landmark: row.landmark, note: row.note || '',
-              lat: row.lat, lng: row.lng, votes: row.votes || 1, fixedVotes: row.fixed_votes || 0, downVotes: 0,
-              tx: String(row.tx_hash || '').slice(0, 8), gForce: row.g_force || 2.0,
-              createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
-              voted: false, fixedVoted: false, time: 'Live'
-            }));
-            computeRouteHazards();
-            renderMap();
-            updateUI();
-            document.getElementById('statusSubtitle').textContent = 'LIVE • ' + state.hazards.length + ' khadday sab logon ke map se';
-          }
-        } catch (e) {}
-      }
-
-      const toggleNotesBtn = document.getElementById('toggleNotesBtn');
-      if (toggleNotesBtn) {
-        toggleNotesBtn.addEventListener('click', () => {
-          const p = document.getElementById('routeNotesPanel');
-          if (p) p.classList.toggle('hidden');
-        });
-      }
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
-      initMap();
-      startGpsWatch();
-      setTimeout(() => { if (map) map.invalidateSize(); }, 600);
-      if (liveDbEnabled) syncFromSupabase();
-      renderVoiceCards();
-      findOpenSourceRoute(false);
-      if (window.lucide) lucide.createIcons();
-    })();
-  </script>
+  });
+  $('reportFab').addEventListener('click',function(){state.reportCoords=null;openReportModal(null);});
+  document.querySelectorAll('#reportCats .cat-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.reportCat=b.dataset.cat;
+      document.querySelectorAll('#reportCats .cat-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+    });
+  });
+  document.querySelectorAll('#reportSevs .sev-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.reportSev=b.dataset.sev;
+      document.querySelectorAll('#reportSevs .sev-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+    });
+  });
+  $('reportCancel').addEventListener('click',function(){$('reportModal').classList.add('hidden');});
+  $('reportSubmit').addEventListener('click',submitReport);
+  $('reportModal').addEventListener('click',function(e){if(e.target.id==='reportModal')$('reportModal').classList.add('hidden');});
+  // directions
+  document.querySelectorAll('.mode-tab').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.mode=b.dataset.mode;
+      document.querySelectorAll('.mode-tab').forEach(function(x){x.classList.toggle('active',x===b);});
+      if(state.fromPlace&&state.toPlace)findRoute(false);
+    });
+  });
+  setupDirSearch('from'); setupDirSearch('to');
+  $('fromPinBtn').addEventListener('click',function(){
+    state.pinMode='from'; showBanner('📍 Map par tap karo','From wali jagah map par tap kar ke chuno.','#1a73e8');
+  });
+  $('toPinBtn').addEventListener('click',function(){
+    state.pinMode='to'; showBanner('📍 Map par tap karo','To wali jagah map par tap kar ke chuno.','#1a73e8');
+  });
+  $('fromMyLocBtn').addEventListener('click',function(){
+    if(state.lastGps)setPlace('from',{lat:state.lastGps.lat,lng:state.lastGps.lng,name:'Meri location'},'Meri location ◎');
+    else{startGpsWatch();showBanner('GPS dhoondh raha hai','Location milte hi ◎ dobara dabao.','#1a73e8');}
+  });
+  $('swapBtn').addEventListener('click',function(){
+    var f=state.fromPlace,t=state.toPlace,fv=$('fromInput').value;
+    state.fromPlace=t;state.toPlace=f;
+    $('fromInput').value=$('toInput').value;$('toInput').value=fv;
+    if(state.fromPlace&&state.toPlace)findRoute(false);
+  });
+  $('briefBtn').addEventListener('click',speakRouteBriefing);
+  $('startNavBtn').addEventListener('click',startNavigation);
+  $('exitNavBtn').addEventListener('click',function(){exitNavigation(false);});
+  $('stepsBtn').addEventListener('click',showSteps);
+  // settings
+  var sens=$('sensSlider'); sens.value=String(state.sensitivity);
+  $('sensText').textContent=sensLabel(state.sensitivity);
+  sens.addEventListener('input',function(){
+    state.sensitivity=+sens.value; $('sensText').textContent=sensLabel(state.sensitivity); persist();
+  });
+  var rt=$('rideToggle');
+  rt.addEventListener('click',function(){
+    state.riding=!state.riding; rt.classList.toggle('on',state.riding);
+    if(state.riding){startGpsWatch();startJoltDetect();showBanner('🏍️ Ride mode on','Jhatka lagne par khadda khud mark ho jayega.','#188038');}
+    else{stopJoltDetect();showBanner('Ride mode off','Auto-detect band kar diya hai.','#5f6368');}
+  });
+  var vt=$('voiceToggle'); vt.classList.toggle('on',state.voice);
+  vt.addEventListener('click',function(){
+    state.voice=!state.voice; vt.classList.toggle('on',state.voice); persist();
+    if(state.voice)speakUrdu('Urdu awaz on hai.');
+    else if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  });
+}
+function init(){
+  applyTheme();
+  initMap();
+  renderChips();
+  setupMainSearch();
+  setupCompass();
+  bindAll();
+  setLayer(state.layer);
+  startGpsWatch();
+  syncFromSupabase();
+  setTimeout(function(){if(map)map.invalidateSize();},600);
+  // share link ?lat=&lng=
+  try{
+    var q=new URLSearchParams(location.search);
+    var la=parseFloat(q.get('lat')),ln=parseFloat(q.get('lng'));
+    if(!isNaN(la)&&!isNaN(ln)){ if(map)map.setView([la,ln],16); openPlaceSheet({lat:la,lng:ln,name:null},true); }
+  }catch(e){}
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
+</script>
 </body>
 </html>
