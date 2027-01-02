@@ -1245,18 +1245,32 @@ function closeSheet(){ $('sheet').classList.remove('open'); }
   h.addEventListener('click',function(){ if($('sheet').classList.contains('open'))closeSheet(); });
 })();
 
-/* ---------- Geocoding (Nominatim) ---------- */
+/* ---------- Geocoding (Photon primary, Mapbox fallback) ---------- */
 function nominatimSearch(q){
-  var url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=pk&viewbox=66.9,25.2,67.6,24.7&bounded=0&q='+encodeURIComponent(q);
-  return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():[];})
-    .then(function(rows){ return (rows||[]).map(function(r){
-      return {lat:parseFloat(r.lat),lng:parseFloat(r.lon),name:(r.display_name||'').split(',').slice(0,2).join(', '),sub:r.display_name};
-    }); }).catch(function(){return [];});
+  var c=state.lastGps||{lat:24.89,lng:67.09};
+  var url='https://photon.komoot.io/api/?limit=6&lat='+c.lat+'&lon='+c.lng+'&q='+encodeURIComponent(q+' Karachi');
+  return fetch(url).then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      var rows=((d&&d.features)||[]).filter(function(f){return f.properties&&f.properties.countrycode==='PK';})
+        .map(function(f){ var p=f.properties;
+          var name=p.name||p.street||p.city||q;
+          var sub=[p.street,p.locality,p.district,p.city].filter(Boolean).join(', ');
+          return {lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],name:name,sub:sub||name};
+        });
+      if(rows.length)return rows;
+      var mb='https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(q)+'.json?country=pk&limit=6&proximity='+c.lng+','+c.lat+'&access_token='+MAPBOX_TOKEN;
+      return fetch(mb).then(function(r){return r.ok?r.json():null;}).then(function(d2){
+        return ((d2&&d2.features)||[]).map(function(f){
+          return {lat:f.center[1],lng:f.center[0],name:f.text,sub:f.place_name};
+        });
+      });
+    }).catch(function(){return [];});
 }
 function reverseName(lat,lng){
-  return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng)
+  return fetch('https://photon.komoot.io/reverse?lat='+lat+'&lon='+lng)
     .then(function(r){return r.ok?r.json():null;})
-    .then(function(d){ return d&&d.display_name?d.display_name.split(',').slice(0,3).join(', '):null; })
+    .then(function(d){ var f=d&&d.features&&d.features[0]; if(!f)return null; var p=f.properties;
+      return [p.name||p.street,p.locality,p.district,p.city].filter(Boolean).join(', ')||null; })
     .catch(function(){return null;});
 }
 function localPlace(q){
@@ -1855,9 +1869,10 @@ function startGpsWatch(){
     navOnGps(pos.coords.latitude,pos.coords.longitude);
     if(first&&map)map.setView([state.lastGps.lat,state.lastGps.lng],16);
   },function(err){
-    state.watchId=null;
-    gpsChip('err',err.code===1?'Location ki ijazat do':'GPS nahi mil raha');
-  },{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+    if(err.code===1){ state.watchId=null; gpsChip('err','Location ki ijazat do — ◎ dabao');
+      showBanner('Location ki ijazat nahi mili','Browser me location Allow karo, phir ◎ wala button dabao. Phone ki Location bhi on rakho.','#d93025'); }
+    else gpsChip('err','GPS dhoondh raha hai… khuli jagah par jao');
+  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 }
 function gpsChip(cls,text){
   var c=$('gpsChip'); c.className=cls==='ok'?'ok':cls==='err'?'err':'';
@@ -1972,13 +1987,19 @@ function bindAll(){
     state.showHazards=!state.showHazards; ht.classList.toggle('on',state.showHazards); persist(); renderHazards();
   });
   $('locFab').addEventListener('click',function(){
+    gpsChip('','GPS dhoondh raha hai…');
+    if(state.watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}
     startGpsWatch();
-    if(state.lastGps&&map){map.setView([state.lastGps.lat,state.lastGps.lng],16);return;}
     if('geolocation' in navigator){
       navigator.geolocation.getCurrentPosition(function(pos){
         state.lastGps={lat:pos.coords.latitude,lng:pos.coords.longitude};
+        gpsChip('ok','GPS mil gaya');
         renderMyLocation(); if(map)map.setView([state.lastGps.lat,state.lastGps.lng],16);
-      },function(){showBanner('Location nahi mili','Phone ki Location on karo aur ijazat do.','#d93025');});
+      },function(err){
+        if(state.lastGps&&map){map.setView([state.lastGps.lat,state.lastGps.lng],16);return;}
+        gpsChip('err',err.code===1?'Location ki ijazat do':'GPS nahi mil raha');
+        showBanner('Location nahi mili',err.code===1?'Browser me is site ke liye Location Allow karo, phir ◎ dobara dabao.':'Phone ki Location on karo aur khuli jagah par khare ho kar ◎ dobara dabao.','#d93025');
+      },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
     }
   });
   $('reportFab').addEventListener('click',function(){state.reportCoords=null;openReportModal(null);});
