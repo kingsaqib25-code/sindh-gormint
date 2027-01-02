@@ -1788,7 +1788,7 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;font-family:system-ui,-
           if (c.construction) bits.push(`🚧 ${c.construction} road khudai`);
           return `<button type="button" data-route-card="${i}" style="text-align:left;width:100%;padding:8px 10px;border-radius:12px;cursor:pointer;background:${sel ? '#eff6ff' : '#f8fafc'};border:2px solid ${sel ? '#2563eb' : '#e2e8f0'};">
             <span style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span style="font-size:12px;font-weight:800;color:#0f172a;">Rasta ${i + 1} • ${o.km.toFixed(1)} km • ${o.min} min</span>
+              <span style="font-size:12px;font-weight:800;color:#0f172a;">Rasta ${i + 1} • ${o.km.toFixed(1)} km • ${o.min} min${o.traffic ? ' 🚦' : ''}</span>
               ${i === cleanest ? '<span style="font-size:10px;font-weight:800;color:#047857;background:#d1fae5;padding:2px 7px;border-radius:999px;white-space:nowrap;">✅ Sab se saaf rasta</span>' : ''}
             </span>
             <span style="display:block;font-size:11px;font-weight:600;color:${o.hazards.length ? '#b45309' : '#047857'};margin-top:2px;">${o.hazards.length ? `⚠️ Kul ${o.hazards.length} khatre: ${bits.join(' • ')}` : '✅ Is raste par koi khadda report nahi'}</span>
@@ -1829,19 +1829,37 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;font-family:system-ui,-
         }
 
         let options = [];
+        // Mapbox driving-traffic: Pakistan me asal traffic ke hisab se time.
+        // Free trial quota khatam ho ya net band ho to OSRM par gir jata hai.
+        const MAPBOX_TOKEN = 'pk.eyJ1Ijoia2luZ3NhcWliMjUiLCJhIjoiY215ZTd4b3Y3MTVyYTJ6dGdqMnozN2xuMyJ9.XDW9UuKx7oCaRiDue37X7Q';
         try {
-          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=full&geometries=geojson&alternatives=3`;
-          const res = await fetch(osrmUrl);
+          const mbUrl = `https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?alternatives=true&geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`;
+          const res = await fetch(mbUrl);
           if (res.ok) {
             const data = await res.json();
             if (data.routes && data.routes.length) {
               options = data.routes.map(r => {
                 const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-                return { coords, km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), hazards: hazardsOnCoords(coords) };
+                return { coords, km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), hazards: hazardsOnCoords(coords), traffic: true };
               });
             }
           }
         } catch (e) {}
+        if (!options.length) {
+          try {
+            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=full&geometries=geojson&alternatives=3`;
+            const res = await fetch(osrmUrl);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.routes && data.routes.length) {
+                options = data.routes.map(r => {
+                  const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+                  return { coords, km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), hazards: hazardsOnCoords(coords) };
+                });
+              }
+            }
+          } catch (e) {}
+        }
 
         if (!options.length) {
           const coords = [[p1.lat, p1.lng], [24.8794, 67.0865], [24.8925, 67.0912], [24.9018, 67.0836], [p2.lat, p2.lng]];
