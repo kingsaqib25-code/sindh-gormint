@@ -1048,6 +1048,7 @@ html[data-theme="dark"] .verified-tag{background:#1e3a28;color:#81c995}
 //# sourceMappingURL=leaflet.js.map
 
 </script>
+
 <script>
 (function(){
 'use strict';
@@ -1228,8 +1229,8 @@ function initMap(){
     openReportModal('Map par chuni hui jagah');
   });
 }
-</script>
-<script>
+
+
 /* ---------- Sheet ---------- */
 function openSheet(html){ $('sheetBody').innerHTML=html; $('sheet').classList.add('open'); }
 function closeSheet(){ $('sheet').classList.remove('open'); }
@@ -1477,8 +1478,8 @@ function searchCategory(c){
     openSheet('<div class="sheet-title">'+c.emoji+' '+c.label+'</div><div class="sheet-sub">Jagahen load nahi hui, internet check kar ke dobara try karo.</div>');
   });
 }
-</script>
-<script>
+
+
 /* ---------- Main search ---------- */
 var searchTimer=null;
 function suggestHtml(items,head){
@@ -1713,8 +1714,8 @@ function findRoute(autoSpeak){
     return true;
   });
 }
-</script>
-<script>
+
+
 /* ---------- Turn-by-turn navigation (Urdu) ---------- */
 function stepUrdu(s){
   var road=s.name?' '+s.name+' par':'';
@@ -1915,8 +1916,8 @@ function setupCompass(){
     },true);
   }
 }
-</script>
-<script>
+
+
 /* ---------- Menu / bindings / init ---------- */
 function openMenu(){ $('sideMenu').classList.add('open'); $('menuScrim').classList.remove('hidden'); }
 function closeMenu(){ $('sideMenu').classList.remove('open'); $('menuScrim').classList.add('hidden'); }
@@ -2068,6 +2069,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 })();
+
 </script>
 </body>
 </html>
