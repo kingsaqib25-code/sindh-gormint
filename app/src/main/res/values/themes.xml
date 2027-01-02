@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SindhGormint" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0b3d2e</item>
+        <item name="android:statusBarColor">#046a38</item>
+    </style>
+</resources>
