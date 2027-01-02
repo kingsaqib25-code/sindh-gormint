@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#1a73e8" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Khadda Map" />
+<meta name="apple-mobile-web-app-title" content="Local Map" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
-<title>Khadda Map</title>
+<title>Local Map</title>
 <style>
 /* required styles */
 
@@ -895,7 +895,7 @@ html[data-theme="dark"] .verified-tag{background:#1e3a28;color:#81c995}
 <div id="topBar">
   <div id="searchBox">
     <button id="menuBtn" aria-label="Menu">☰</button>
-    <input id="searchInput" type="text" placeholder="Khadda Map par jagah dhoondho" autocomplete="off" />
+    <input id="searchInput" type="text" placeholder="Local Map par jagah dhoondho" autocomplete="off" />
     <button id="clearSearchBtn" class="search-icon-btn hidden" aria-label="Clear">✕</button>
     <button id="dirBtn" class="search-icon-btn" aria-label="Directions">➤</button>
   </div>
@@ -1008,7 +1008,7 @@ html[data-theme="dark"] .verified-tag{background:#1e3a28;color:#81c995}
     <div class="toggle-row"><span>Urdu awaz</span><button id="voiceToggle" class="switch on" aria-label="Voice"></button></div>
   </div>
   <div class="menu-sec">About</div>
-  <div class="menu-note">Khadda Map — Karachi ke khadde, khule gutter, paani aur road khudai log mil kar mark karte hain. Route par khadde pehle gin kar bata diye jate hain. Map data © OpenStreetMap, traffic time Mapbox se.</div>
+  <div class="menu-note">Local Map — Karachi ke khadde, khule gutter, paani aur road khudai log mil kar mark karte hain. Route par khadde pehle gin kar bata diye jate hain. Map data © OpenStreetMap, traffic time Mapbox se.</div>
 </aside>
 
 <!-- Report modal -->
@@ -1052,7 +1052,7 @@ html[data-theme="dark"] .verified-tag{background:#1e3a28;color:#81c995}
 <script>
 (function(){
 'use strict';
-/* ================= Khadda Map — Google Maps clone + khadda add-ons ================= */
+/* ================= Local Map — Google Maps clone + khadda add-ons ================= */
 var MAPBOX_TOKEN = 'pk.eyJ1Ijoia2luZ3NhcWliMjUiLCJhIjoiY215ZTd4b3Y3MTVyYTJ6dGdqMnozN2xuMyJ9.XDW9UuKx7oCaRiDue37X7Q';
 var SG_CONFIG = { SUPABASE_URL:'https://prmlhnbaxzarhfarlgkc.supabase.co', SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWxobmJheHphcmhmYXJsZ2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjMyMzQsImV4cCI6MjExNDEzOTIzNH0.nf4w1e0I0x4Rq2v7tM5iZ3mH9Q5f0vF7mJxYJ7q5VJE' };
 var VERIFY_THRESHOLD = 5, FIXED_THRESHOLD = 3, COOLDOWN_MS = 2500;
@@ -1291,7 +1291,7 @@ function toggleSaved(place){
 }
 function sharePlace(place){
   var url=location.origin+location.pathname+'?lat='+place.lat.toFixed(6)+'&lng='+place.lng.toFixed(6);
-  var data={title:'Khadda Map',text:(place.name||'Jagah')+' — Khadda Map par dekho',url:url};
+  var data={title:'Local Map',text:(place.name||'Jagah')+' — Local Map par dekho',url:url};
   if(navigator.share){ navigator.share(data).catch(function(){}); }
   else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){showBanner('Link copy ho gaya','Jagah ka link copy kar diya hai.','#188038');}); }
 }
